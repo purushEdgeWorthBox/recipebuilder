@@ -21,7 +21,7 @@ export default function NewRecipePage() {
       <div className="max-w-3xl mx-auto">
         <h1 className="text-4xl font-extrabold text-gray-900 mb-8 text-center">Create New Recipe</h1>
         <div className="bg-white shadow-lg rounded-lg p-8">
-          <RecipeForm onSave={handleSave} />
+          <RecipeForm onSave={handleSave} initialData={null} onDelete={null} />
         </div>
       </div>
     </div>

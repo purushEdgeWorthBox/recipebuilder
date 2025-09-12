@@ -120,11 +120,11 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
           <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
             <div className="sm:col-span-6">
               <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
-              <input type="text" name="title" id="title" value={recipe.title} onChange={handleChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+              <input type="text" name="title" id="title" value={recipe.title} onChange={handleChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md py-2 px-3" />
             </div>
             <div className="sm:col-span-6">
               <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
-              <textarea name="description" id="description" value={recipe.description} onChange={handleChange} rows={3} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+              <textarea name="description" id="description" value={recipe.description} onChange={handleChange} rows={3} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md py-2 px-3" />
             </div>
             <div className="sm:col-span-3">
               <label htmlFor="cuisineType" className="block text-sm font-medium text-gray-700">Cuisine Type</label>
