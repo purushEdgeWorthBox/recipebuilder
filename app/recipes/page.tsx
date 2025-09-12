@@ -5,8 +5,16 @@ import { getRecipes } from '../../lib/recipes';
 import RecipeCard from '../../components/RecipeCard';
 import SearchAndFilter from '../../components/SearchAndFilter';
 
+interface Recipe {
+  id: string;
+  title: string;
+  description: string;
+  cuisineType: string;
+  difficulty: string;
+}
+
 export default function RecipesPage() {
-  const [recipes, setRecipes] = useState([]);
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({ cuisineType: '', difficulty: '' });
@@ -15,7 +23,7 @@ export default function RecipesPage() {
     const fetchRecipes = async () => {
       try {
         const fetchedRecipes = await getRecipes();
-        setRecipes(fetchedRecipes);
+        setRecipes(fetchedRecipes as Recipe[]);
       } catch (error) {
         console.error('Failed to fetch recipes:', error);
       } finally {
@@ -26,11 +34,11 @@ export default function RecipesPage() {
     fetchRecipes();
   }, []);
 
-  const handleSearch = (term) => {
+  const handleSearch = (term: string) => {
     setSearchTerm(term);
   };
 
-  const handleFilterChange = (filterName, value) => {
+  const handleFilterChange = (filterName: string, value: string) => {
     setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
