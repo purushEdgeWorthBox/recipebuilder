@@ -128,28 +128,28 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
             </div>
             <div className="sm:col-span-3">
               <label htmlFor="cuisineType" className="block text-sm font-medium text-gray-700">Cuisine Type</label>
-              <select id="cuisineType" name="cuisineType" value={recipe.cuisineType} onChange={handleChange} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
+              <select id="cuisineType" name="cuisineType" value={recipe.cuisineType} onChange={handleChange} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
                 <option value="">Select...</option>
                 {CUISINE_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
               </select>
             </div>
             <div className="sm:col-span-3">
               <label htmlFor="difficulty" className="block text-sm font-medium text-gray-700">Difficulty</label>
-              <select id="difficulty" name="difficulty" value={recipe.difficulty} onChange={handleChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
+              <select id="difficulty" name="difficulty" value={recipe.difficulty} onChange={handleChange} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
                 {DIFFICULTIES.map(level => <option key={level} value={level}>{level}</option>)}
               </select>
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="prepTime" className="block text-sm font-medium text-gray-700">Prep Time (mins)</label>
-              <input type="number" name="prepTime" id="prepTime" value={recipe.prepTime} onChange={handleChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+              <input type="number" name="prepTime" id="prepTime" value={recipe.prepTime} onChange={handleChange} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="cookTime" className="block text-sm font-medium text-gray-700">Cook Time (mins)</label>
-              <input type="number" name="cookTime" id="cookTime" value={recipe.cookTime} onChange={handleChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+              <input type="number" name="cookTime" id="cookTime" value={recipe.cookTime} onChange={handleChange} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="servings" className="block text-sm font-medium text-gray-700">Servings</label>
-              <input type="number" name="servings" id="servings" value={recipe.servings} onChange={handleChange} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+              <input type="number" name="servings" id="servings" value={recipe.servings} onChange={handleChange} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
             </div>
           </div>
         </div>
@@ -167,27 +167,27 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-12">
                   <div className="sm:col-span-3">
                     <label className="block text-sm font-medium text-gray-700">Ingredient Name</label>
-                    <input type="text" name="name" value={ingredient.name} onChange={e => handleIngredientChange(index, e)} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <input type="text" name="name" value={ingredient.name} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-medium text-gray-700">Quantity</label>
-                    <input type="number" name="quantity" value={ingredient.quantity} onChange={e => handleIngredientChange(index, e)} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <input type="number" name="quantity" value={ingredient.quantity} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-medium text-gray-700">Unit</label>
-                    <select name="unit" value={ingredient.unit} onChange={e => handleIngredientChange(index, e)} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
+                    <select name="unit" value={ingredient.unit} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
                       {INGREDIENT_UNITS.map(unit => <option key={unit} value={unit}>{unit}</option>)}
                     </select>
                   </div>
                   <div className="sm:col-span-3">
                     <label className="block text-sm font-medium text-gray-700">Source</label>
-                    <select name="source" value={ingredient.source} onChange={e => handleIngredientChange(index, e)} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
+                    <select name="source" value={ingredient.source} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
                       {INGREDIENT_SOURCES.map(source => <option key={source} value={source}>{source}</option>)}
                     </select>
                   </div>
                   <div className="sm:col-span-12">
                     <label className="block text-sm font-medium text-gray-700">Notes</label>
-                    <textarea name="notes" value={ingredient.notes} onChange={e => handleIngredientChange(index, e)} rows={2} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <textarea name="notes" value={ingredient.notes} onChange={e => handleIngredientChange(index, e)} rows={2} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                   </div>
                 </div>
                 <div className="text-right mt-4">
@@ -216,36 +216,36 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
                     <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-12">
                         <div className="sm:col-span-12">
                             <label className="block text-sm font-medium text-gray-700">Instruction</label>
-                            <textarea name="instruction" value={step.instruction} onChange={e => handleStepChange(index, e)} required rows={3} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                            <textarea name="instruction" value={step.instruction} onChange={e => handleStepChange(index, e)} required rows={3} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                         </div>
                         <div className="sm:col-span-4">
                             <label className="block text-sm font-medium text-gray-700">Subsystem</label>
-                            <select name="subsystem" value={step.subsystem} onChange={e => handleStepChange(index, e)} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
+                            <select name="subsystem" value={step.subsystem} onChange={e => handleStepChange(index, e)} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
                                 <option value="">Select...</option>
                                 {SUBSYSTEMS.map(subsystem => <option key={subsystem} value={subsystem}>{subsystem}</option>)}
                             </select>
                         </div>
                         <div className="sm:col-span-2">
                             <label className="block text-sm font-medium text-gray-700">Duration (s)</label>
-                            <input type="number" name="duration" value={step.duration} onChange={e => handleStepChange(index, e)} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                            <input type="number" name="duration" value={step.duration} onChange={e => handleStepChange(index, e)} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                         </div>
                         <div className="sm:col-span-2">
                             <label className="block text-sm font-medium text-gray-700">Temp (°C)</label>
-                            <input type="number" name="temperature" value={step.temperature} onChange={e => handleStepChange(index, e)} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                            <input type="number" name="temperature" value={step.temperature} onChange={e => handleStepChange(index, e)} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                         </div>
                         <div className="sm:col-span-2">
                             <label className="block text-sm font-medium text-gray-700">Quantity</label>
-                            <input type="number" name="quantity" value={step.quantity} onChange={e => handleStepChange(index, e)} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                            <input type="number" name="quantity" value={step.quantity} onChange={e => handleStepChange(index, e)} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                         </div>
                         <div className="sm:col-span-2">
                             <label className="block text-sm font-medium text-gray-700">Unit</label>
-                            <select name="unit" value={step.unit} onChange={e => handleStepChange(index, e)} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
+                            <select name="unit" value={step.unit} onChange={e => handleStepChange(index, e)} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
                                 {INGREDIENT_UNITS.map(unit => <option key={unit} value={unit}>{unit}</option>)}
                             </select>
                         </div>
                         <div className="sm:col-span-12">
                             <label className="block text-sm font-medium text-gray-700">Notes</label>
-                            <textarea name="notes" value={step.notes} onChange={e => handleStepChange(index, e)} rows={2} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                            <textarea name="notes" value={step.notes} onChange={e => handleStepChange(index, e)} rows={2} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                         </div>
                     </div>
                 </div>
@@ -264,11 +264,11 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
             <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                 <div className="sm:col-span-6">
                     <label htmlFor="notes" className="block text-sm font-medium text-gray-700">Recipe Notes</label>
-                    <textarea name="notes" id="notes" value={recipe.notes} onChange={handleChange} rows={4} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <textarea name="notes" id="notes" value={recipe.notes} onChange={handleChange} rows={4} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                 </div>
                 <div className="sm:col-span-6">
                     <label htmlFor="tags" className="block text-sm font-medium text-gray-700">Tags (comma-separated)</label>
-                    <input type="text" name="tags" id="tags" value={recipe.tags.join(', ')} onChange={handleTagsChange} className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <input type="text" name="tags" id="tags" value={recipe.tags.join(', ')} onChange={handleTagsChange} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                 </div>
             </div>
         </div>
