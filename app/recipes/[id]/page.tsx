@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'next/navigation';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { getRecipe } from '../../../lib/recipes';
 import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare } from 'lucide-react';
 
@@ -14,7 +15,7 @@ export default function RecipeDetailsPage() {
     if (id) {
       const fetchRecipe = async () => {
         try {
-          const fetchedRecipe = await getRecipe(id);
+          const fetchedRecipe = await getRecipe(id as string);
           setRecipe(fetchedRecipe);
         } catch (error) {
           console.error('Failed to fetch recipe:', error);

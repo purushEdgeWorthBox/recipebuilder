@@ -4,31 +4,17 @@ import { useEffect, useState, useMemo } from 'react';
 import { getRecipes } from '../../lib/recipes';
 import RecipeCard from '../../components/RecipeCard';
 import SearchAndFilter from '../../components/SearchAndFilter';
-
-interface Recipe {
-  id: string;
-  title: string;
-  description: string;
-  cuisineType: string;
-  difficulty: string;
-}
+import { Recipe } from '../../lib/types';
 
 export default function RecipesPage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState({ cuisineType: '', difficulty: '' });
+  const [filters, setFilters] = useState<{ cuisineType: string; difficulty: string }>({ cuisineType: '', difficulty: '' });
 
   useEffect(() => {
     const fetchRecipes = async () => {
-      try {
-        const fetchedRecipes = await getRecipes();
-        setRecipes(fetchedRecipes as Recipe[]);
-      } catch (error) {
-        console.error('Failed to fetch recipes:', error);
-      } finally {
-        setLoading(false);
-      }
+      const fetchedRecipes = await getRecipes();
+      setRecipes(fetchedRecipes);
     };
 
     fetchRecipes();
@@ -38,7 +24,7 @@ export default function RecipesPage() {
     setSearchTerm(term);
   };
 
-  const handleFilterChange = (filterName: string, value: string) => {
+  const handleFilterChange = (filterName: keyof typeof filters, value: string) => {
     setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
@@ -46,7 +32,7 @@ export default function RecipesPage() {
     return recipes.filter(recipe => {
       const searchMatch = searchTerm.trim() === '' || 
                             recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            recipe.description.toLowerCase().includes(searchTerm.toLowerCase());
+                            (recipe.description && recipe.description.toLowerCase().includes(searchTerm.toLowerCase()));
       
       const cuisineMatch = !filters.cuisineType || recipe.cuisineType === filters.cuisineType;
       const difficultyMatch = !filters.difficulty || recipe.difficulty === filters.difficulty;
@@ -55,8 +41,8 @@ export default function RecipesPage() {
     });
   }, [recipes, searchTerm, filters]);
 
-  const cuisineTypes = useMemo(() => Array.from(new Set(recipes.map(r => r.cuisineType))).filter(Boolean), [recipes]);
-  const difficulties = useMemo(() => Array.from(new Set(recipes.map(r => r.difficulty))).filter(Boolean), [recipes]);
+  const cuisineTypes = useMemo(() => Array.from(new Set(recipes.map(r => r.cuisineType).filter((c): c is string => !!c))), [recipes]);
+  const difficulties = useMemo(() => Array.from(new Set(recipes.map(r => r.difficulty))), [recipes]);
 
   return (
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
@@ -70,14 +56,10 @@ export default function RecipesPage() {
           onSearch={handleSearch}
           onFilterChange={handleFilterChange}
           cuisineTypes={cuisineTypes}
-          difficulties={difficulties}
+          difficulties={difficulties as ("Easy" | "Medium" | "Hard")[]}
         />
 
-        {loading ? (
-          <div className="text-center">
-            <p className="text-gray-500">Loading recipes...</p>
-          </div>
-        ) : filteredRecipes.length > 0 ? (
+        {filteredRecipes.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredRecipes.map((recipe) => (
               <RecipeCard key={recipe.id} recipe={recipe} />

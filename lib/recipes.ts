@@ -1,69 +1,50 @@
-import { collection, addDoc, serverTimestamp, getDocs, orderBy, query, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { db } from './firebase';
 
-export const createRecipe = async (recipeData) => {
-  try {
-    const docRef = await addDoc(collection(db, 'recipes'), {
+import { Recipe } from './types';
+
+let recipes: Recipe[] = [];
+let nextId = 1;
+
+export const createRecipe = async (recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> => {
+  const newRecipe: Recipe = {
+    ...recipeData,
+    id: (nextId++).toString(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  recipes.push(newRecipe);
+  return newRecipe.id;
+};
+
+export const getRecipes = async (): Promise<Recipe[]> => {
+  return [...recipes];
+};
+
+export const getRecipe = async (id: string): Promise<Recipe | null> => {
+  const recipe = recipes.find((r) => r.id === id);
+  return recipe ? { ...recipe } : null;
+};
+
+export const updateRecipe = async (id: string, recipeData: Partial<Recipe>): Promise<void> => {
+  const recipeIndex = recipes.findIndex((r) => r.id === id);
+  if (recipeIndex !== -1) {
+    recipes[recipeIndex] = {
+      ...recipes[recipeIndex],
       ...recipeData,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-    return docRef.id;
-  } catch (error) {
-    console.error('Error creating recipe: ', error);
-    throw new Error('Failed to create recipe');
+      updatedAt: new Date(),
+    };
   }
 };
 
-export const getRecipes = async () => {
-  try {
-    const q = query(collection(db, 'recipes'), orderBy('createdAt', 'desc'));
-    const querySnapshot = await getDocs(q);
-    const recipes = querySnapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
-    return recipes;
-  } catch (error) {
-    console.error('Error getting recipes: ', error);
-    throw new Error('Failed to get recipes');
-  }
+export const deleteRecipe = async (id: string): Promise<void> => {
+  recipes = recipes.filter((r) => r.id !== id);
 };
 
-export const getRecipe = async (id) => {
-  try {
-    const docRef = doc(db, 'recipes', id);
-    const docSnap = await getDoc(docRef);
-    if (docSnap.exists()) {
-      return { id: docSnap.id, ...docSnap.data() };
-    } else {
-      return null;
-    }
-  } catch (error) {
-    console.error('Error getting recipe: ', error);
-    throw new Error('Failed to get recipe');
+export const searchRecipes = async (searchTerm: string): Promise<Recipe[]> => {
+  if (!searchTerm) {
+    return getRecipes();
   }
-};
-
-export const updateRecipe = async (id, recipeData) => {
-  try {
-    const docRef = doc(db, 'recipes', id);
-    await updateDoc(docRef, {
-      ...recipeData,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    console.error('Error updating recipe: ', error);
-    throw new Error('Failed to update recipe');
-  }
-};
-
-export const deleteRecipe = async (id) => {
-  try {
-    const docRef = doc(db, 'recipes', id);
-    await deleteDoc(docRef);
-  } catch (error) {
-    console.error('Error deleting recipe: ', error);
-    throw new Error('Failed to delete recipe');
-  }
+  const lowercasedTerm = searchTerm.toLowerCase();
+  return recipes.filter(recipe =>
+    recipe.title.toLowerCase().includes(lowercasedTerm)
+  );
 };

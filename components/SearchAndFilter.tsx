@@ -1,8 +1,16 @@
 'use client'
 
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { Recipe } from '../lib/types';
 
-export default function SearchAndFilter({ onSearch, onFilterChange, cuisineTypes, difficulties }) {
+interface SearchAndFilterProps {
+  onSearch: (searchTerm: string) => void;
+  onFilterChange: (filterType: keyof Pick<Recipe, 'cuisineType' | 'difficulty'>, value: string) => void;
+  cuisineTypes: string[];
+  difficulties: ("Easy" | "Medium" | "Hard")[];
+}
+
+export default function SearchAndFilter({ onSearch, onFilterChange, cuisineTypes, difficulties }: SearchAndFilterProps) {
   return (
     <div className="mb-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -18,7 +26,6 @@ export default function SearchAndFilter({ onSearch, onFilterChange, cuisineTypes
                 </div>
             </div>
             <div className="md:col-span-2 flex items-center justify-end space-x-4">
-                <SlidersHorizontal className="w-5 h-5 text-gray-400" />
                 <select
                     onChange={(e) => onFilterChange('cuisineType', e.target.value)}
                     className="w-full md:w-auto px-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md appearance-none"

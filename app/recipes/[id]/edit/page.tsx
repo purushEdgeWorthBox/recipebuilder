@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import RecipeForm from '../../../../components/RecipeForm';
 import { getRecipe, updateRecipe, deleteRecipe } from '../../../../lib/recipes';
+import { Recipe } from '../../../../lib/types';
 
 export default function EditRecipePage() {
   const { id } = useParams();
   const router = useRouter();
-  const [recipe, setRecipe] = useState(null);
+  const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (id) {
+    if (typeof id === 'string') {
       const fetchRecipe = async () => {
         try {
           const fetchedRecipe = await getRecipe(id);
@@ -28,17 +29,19 @@ export default function EditRecipePage() {
     }
   }, [id]);
 
-  const handleSave = async (recipeData) => {
-    try {
-      await updateRecipe(id, recipeData);
-      router.push(`/recipes/${id}`);
-    } catch (error) {
-      console.error('Failed to update recipe:', error);
+  const handleSave = async (recipeData: Partial<Recipe>) => {
+    if (typeof id === 'string') {
+        try {
+            await updateRecipe(id, recipeData);
+            router.push(`/recipes/${id}`);
+        } catch (error) {
+            console.error('Failed to update recipe:', error);
+        }
     }
   };
 
   const handleDelete = async () => {
-    if (window.confirm('Are you sure you want to delete this recipe?')) {
+    if (typeof id === 'string' && window.confirm('Are you sure you want to delete this recipe?')) {
       try {
         await deleteRecipe(id);
         router.push('/recipes');

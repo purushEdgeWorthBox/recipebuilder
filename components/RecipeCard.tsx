@@ -1,8 +1,13 @@
 import Link from 'next/link';
 import { ChevronsRight, Clock, Star, Users } from 'lucide-react';
+import { Recipe } from '../lib/types';
 
-export default function RecipeCard({ recipe }) {
-  const totalTime = Number(recipe.prepTime) + Number(recipe.cookTime);
+interface RecipeCardProps {
+  recipe: Recipe;
+}
+
+export default function RecipeCard({ recipe }: RecipeCardProps) {
+  const totalTime = (recipe?.prepTime || 0) + (recipe?.cookTime || 0);
 
   const difficultyStars = () => {
     switch (recipe.difficulty) {

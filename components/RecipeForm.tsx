@@ -1,20 +1,24 @@
 'use client'
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
+import { Recipe, Ingredient, Step, Unit, IngredientSource, Subsystem } from '../lib/types';
 
-const CUISINE_TYPES = ["Indian", "Italian", "Chinese", "Mexican", "Japanese", "Other"];
-const DIFFICULTIES = ["Easy", "Medium", "Hard"];
-const WEIGHT_UNITS = ["g", "kg", "mg"];
-const VOLUME_UNITS = ["ml", "L", "drops"];
-const KITCHEN_SHORTHAND = ["tsp", "tbsp", "cup", "pinch"];
-const PIECES_COUNTS = ["piece", "slice", "whole"];
-const INGREDIENT_UNITS = [...WEIGHT_UNITS, ...VOLUME_UNITS, ...KITCHEN_SHORTHAND, ...PIECES_COUNTS];
-const INGREDIENT_SOURCES = ["Refrigerator", "Toppings", "Garnishing", "Peristaltic Pump", "Other"];
-const SUBSYSTEMS = ["Refrigerator", "Steamer", "Stirrer", "Ghee Dispenser", "Toppings", "Peristaltic", "Blender", "Garnishing", "Cup Dispenser"];
+const CUISINE_TYPES: string[] = ["Indian", "Italian", "Chinese", "Mexican", "Japanese", "Other"];
+const DIFFICULTIES: Recipe['difficulty'][] = ["Easy", "Medium", "Hard"];
+const INGREDIENT_UNITS: Unit[] = ["g", "kg", "mg", "ml", "L", "drops", "cup", "piece"];
+const INGREDIENT_SOURCES: IngredientSource[] = ["Refrigerator", "Toppings", "Garnishing", "Peristaltic Pump", "Other"];
+const SUBSYSTEMS: Subsystem[] = ["Refrigerator", "Steamer", "Stirrer", "Ghee Dispenser", "Toppings", "Peristaltic", "Blender", "Garnishing", "Cup Dispenser"];
 
-export default function RecipeForm({ onSave, initialData, onDelete }) {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [recipe, setRecipe] = useState({
+interface RecipeFormProps {
+  onSave: (recipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>) => void;
+  initialData?: Recipe | null;
+  onDelete?: () => void;
+}
+
+const defaultIngredient: Ingredient = { name: '', quantity: 0, unit: 'g', source: 'Refrigerator', notes: '' };
+const defaultStep: Omit<Step, 'stepNumber'> = { instruction: '', duration: 0, temperature: 0, quantity: 0, unit: 'g', notes: '' };
+
+const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
     title: '',
     description: '',
     cuisineType: '',
@@ -22,61 +26,69 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
     prepTime: 0,
     cookTime: 0,
     servings: 1,
-    ingredients: [{ name: '', quantity: 0, unit: 'g', source: 'Refrigerator', notes: '' }],
-    steps: [{ stepNumber: 1, instruction: '', subsystem: '', duration: 0, temperature: 0, quantity: 0, unit: 'g', notes: '' }],
+    ingredients: [defaultIngredient],
+    steps: [{...defaultStep, stepNumber: 1}],
     notes: '',
     tags: [],
-  });
+};
+
+export default function RecipeForm({ onSave, initialData, onDelete }: RecipeFormProps) {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [recipe, setRecipe] = useState<Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>>(initialData ? { ...initialData } : { ...newRecipe });
 
   useEffect(() => {
     if (initialData) {
       setRecipe({
         ...initialData,
         tags: initialData.tags || [],
-        ingredients: initialData.ingredients && initialData.ingredients.length > 0 ? initialData.ingredients : [{ name: '', quantity: 0, unit: 'g', source: 'Refrigerator', notes: '' }],
-        steps: initialData.steps && initialData.steps.length > 0 ? initialData.steps : [{ stepNumber: 1, instruction: '', subsystem: '', duration: 0, temperature: 0, quantity: 0, unit: 'g', notes: '' }],
+        ingredients: initialData.ingredients && initialData.ingredients.length > 0 ? initialData.ingredients : [defaultIngredient],
+        steps: initialData.steps && initialData.steps.length > 0 ? initialData.steps : [{...defaultStep, stepNumber: 1}],
       });
     }
   }, [initialData]);
 
-  const handleChange = (e) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setRecipe({ ...recipe, [name]: value });
   };
 
-  const handleIngredientChange = (index, event) => {
+  const handleIngredientChange = (index: number, event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const values = [...recipe.ingredients];
-    values[index][event.target.name] = event.target.value;
+    const name = event.target.name as keyof Ingredient;
+    const value = event.target.value;
+    values[index] = { ...values[index], [name]: value };
     setRecipe({ ...recipe, ingredients: values });
   };
 
   const addIngredient = () => {
-    setRecipe({ ...recipe, ingredients: [...recipe.ingredients, { name: '', quantity: 0, unit: 'g', source: 'Refrigerator', notes: '' }] });
+    setRecipe({ ...recipe, ingredients: [...recipe.ingredients, defaultIngredient] });
   };
 
-  const removeIngredient = (index) => {
+  const removeIngredient = (index: number) => {
     const values = [...recipe.ingredients];
     values.splice(index, 1);
     setRecipe({ ...recipe, ingredients: values });
   };
 
-  const handleStepChange = (index, event) => {
+  const handleStepChange = (index: number, event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const values = [...recipe.steps];
-    values[index][event.target.name] = event.target.value;
+    const name = event.target.name as keyof Step;
+    const value = event.target.value;
+    values[index] = { ...values[index], [name]: value };
     setRecipe({ ...recipe, steps: values });
   };
 
   const addStep = () => {
-    setRecipe({ ...recipe, steps: [...recipe.steps, { stepNumber: recipe.steps.length + 1, instruction: '', subsystem: '', duration: 0, temperature: 0, quantity: 0, unit: 'g', notes: '' }] });
+    setRecipe({ ...recipe, steps: [...recipe.steps, { ...defaultStep, stepNumber: recipe.steps.length + 1 }] });
   };
 
-  const removeStep = (index) => {
+  const removeStep = (index: number) => {
     const values = [...recipe.steps];
     values.splice(index, 1);
     setRecipe({ ...recipe, steps: values.map((step, i) => ({ ...step, stepNumber: i + 1 })) });
   };
   
-  const handleTagsChange = (e) => {
+  const handleTagsChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     const tags = value.split(',').map(tag => tag.trim());
     setRecipe({ ...recipe, tags });
@@ -96,7 +108,7 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
     setCurrentStep(currentStep - 1);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (recipe.ingredients.length === 0) {
         alert('At least one ingredient is required.');
@@ -268,7 +280,7 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
                 </div>
                 <div className="sm:col-span-6">
                     <label htmlFor="tags" className="block text-sm font-medium text-gray-700">Tags (comma-separated)</label>
-                    <input type="text" name="tags" id="tags" value={recipe.tags.join(', ')} onChange={handleTagsChange} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <input type="text" name="tags" id="tags" value={recipe.tags?.join(', ')} onChange={handleTagsChange} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                 </div>
             </div>
         </div>
@@ -290,11 +302,11 @@ export default function RecipeForm({ onSave, initialData, onDelete }) {
                     </button>
                 )}
                 {currentStep < 4 ? (
-                    <button type="button" onClick={nextStep} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
+                    <button key="next" type="button" onClick={nextStep} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
                         Next
                     </button>
                 ) : (
-                    <button type="submit" className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
+                    <button key="save" type="submit" className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
                         {initialData ? 'Save Changes' : 'Save'}
                     </button>
                 )}
