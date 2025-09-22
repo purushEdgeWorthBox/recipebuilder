@@ -5,10 +5,17 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { getRecipe } from '../../../lib/recipes';
 import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare } from 'lucide-react';
+import { Recipe, Step, Ingredient } from '../../../lib/types';
+
+interface InfoCardProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string | number | undefined;
+}
 
 export default function RecipeDetailsPage() {
   const { id } = useParams();
-  const [recipe, setRecipe] = useState(null);
+  const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -50,9 +57,9 @@ export default function RecipeDetailsPage() {
     );
   }
 
-  const totalTime = Number(recipe.prepTime) + Number(recipe.cookTime);
+  const totalTime = (recipe.prepTime || 0) + (recipe.cookTime || 0);
 
-  const InfoCard = ({ icon, label, value }) => (
+  const InfoCard: React.FC<InfoCardProps> = ({ icon, label, value }) => (
     <div className="bg-gray-100 rounded-lg p-4 flex items-center">
       <div className="bg-green-100 p-2 rounded-full mr-4">{icon}</div>
       <div>
@@ -100,11 +107,11 @@ export default function RecipeDetailsPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-6">Ingredients</h2>
                   <ul className="space-y-4">
-                    {recipe.ingredients.map((ing, index) => (
+                    {recipe.ingredients.map((ing: Ingredient, index: number) => (
                       <li key={index} className="flex items-start">
                         <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-4 flex-shrink-0"></div>
                         <div className="flex-1">
-                           <span className="font-semibold text-gray-800">{ing.quantity} {ing.name}</span>
+                           <span className="font-semibold text-gray-800">{ing.quantity}{ing.unit} {ing.name}</span>
                            {ing.source && <span className="block text-sm text-gray-500">from {ing.source}</span>}
                         </div>
                       </li>
@@ -125,11 +132,10 @@ export default function RecipeDetailsPage() {
               <div className="lg:col-span-2">
                 <h2 className="text-3xl font-bold text-gray-900 mb-8">Cooking Instructions</h2>
                 <div className="space-y-8 border-l-3 border-green-500 pl-8">
-                  {recipe.steps.map((step, index) => (
+                  {recipe.steps.map((step: Step, index: number) => (
                     <div key={index} className="relative group">
                       <div className="absolute -left-10 w-4 h-4 bg-white border-2 border-green-500 rounded-full top-2 transition-all duration-300 group-hover:scale-125"></div>
                       <p className="text-sm font-semibold text-green-600 uppercase">Step {step.stepNumber}</p>
-                      <h3 className="text-xl font-bold text-gray-800 mt-1">{step.action}</h3>
                       <p className="text-gray-600 mt-2">{step.instruction}</p>
                       <div className="flex items-center text-sm text-gray-500 mt-3 space-x-6">
                         {step.duration && <span className="flex items-center"><Clock className="w-4 h-4 mr-2"/> {step.duration} sec</span>}

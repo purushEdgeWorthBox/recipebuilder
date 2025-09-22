@@ -31,7 +31,7 @@ export default function SearchAndFilter({ onSearch, onFilterChange, cuisineTypes
                     className="w-full md:w-auto px-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md appearance-none"
                 >
                     <option value="">All Cuisines</option>
-                    {cuisineTypes.map(cuisine => <option key={cuisine} value={cuisine}>{cuisine}</option>)}
+                    {cuisineTypes.map((cuisine, index) => <option key={`${cuisine}-${index}`} value={cuisine}>{cuisine}</option>)}
                 </select>
 
                 <select
@@ -39,7 +39,7 @@ export default function SearchAndFilter({ onSearch, onFilterChange, cuisineTypes
                     className="w-full md:w-auto px-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md appearance-none"
                 >
                     <option value="">All Difficulties</option>
-                    {difficulties.map(difficulty => <option key={difficulty} value={difficulty}>{difficulty}</option>)}
+                    {difficulties.map((difficulty, index) => <option key={`${difficulty}-${index}`} value={difficulty}>{difficulty}</option>)}
                 </select>
             </div>
         </div>

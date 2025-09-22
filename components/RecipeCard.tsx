@@ -7,7 +7,7 @@ interface RecipeCardProps {
 }
 
 export default function RecipeCard({ recipe }: RecipeCardProps) {
-  const totalTime = (recipe?.prepTime || 0) + (recipe?.cookTime || 0);
+  const totalTime = (Number(recipe?.prepTime) || 0) + (Number(recipe?.cookTime) || 0);
 
   const difficultyStars = () => {
     switch (recipe.difficulty) {
