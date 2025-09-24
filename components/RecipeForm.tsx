@@ -1,13 +1,13 @@
 'use client'
 
 import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-import { Recipe, Ingredient, Step, Unit, IngredientSource, Subsystem } from '../lib/types';
+import { Recipe, RecipeIngredient, Step, Unit, Subsystem } from '../lib/types';
+import { ingredients as allIngredients } from '../lib/ingredients';
 
 const CUISINE_TYPES: string[] = ["Indian", "Italian", "Chinese", "Mexican", "Japanese", "Other"];
 const DIFFICULTIES: Recipe['difficulty'][] = ["Easy", "Medium", "Hard"];
-const INGREDIENT_UNITS: Unit[] = ["g", "kg", "mg", "ml", "L", "drops", "cup", "piece"];
-const INGREDIENT_SOURCES: IngredientSource[] = ["Refrigerator", "Toppings", "Garnishing", "Peristaltic Pump", "Other"];
 const SUBSYSTEMS: Subsystem[] = ["Refrigerator", "Steamer", "Stirrer", "Ghee Dispenser", "Toppings", "Peristaltic", "Blender", "Garnishing", "Cup Dispenser"];
+const INGREDIENT_UNITS: Unit[] = ["g", "ml", "pcs", "tbsp", "tsp", "cup"];
 
 interface RecipeFormProps {
   onSave: (recipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>) => void;
@@ -15,7 +15,6 @@ interface RecipeFormProps {
   onDelete?: () => void;
 }
 
-const defaultIngredient: Ingredient = { name: '', quantity: 0, unit: 'g', source: 'Refrigerator', notes: '' };
 const defaultStep: Omit<Step, 'stepNumber'> = { instruction: '', duration: 0, temperature: 0, quantity: 0, unit: 'g', notes: '' };
 
 const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
@@ -26,7 +25,7 @@ const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
     prepTime: 0,
     cookTime: 0,
     servings: 1,
-    ingredients: [defaultIngredient],
+    ingredients: [],
     steps: [{...defaultStep, stepNumber: 1}],
     notes: '',
     tags: [],
@@ -35,33 +34,60 @@ const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
 export default function RecipeForm({ onSave, initialData, onDelete }: RecipeFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [recipe, setRecipe] = useState<Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>>(initialData ? { ...initialData } : { ...newRecipe });
+  const [approvedIngredients, setApprovedIngredients] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredIngredients, setFilteredIngredients] = useState<any[]>([]);
 
   useEffect(() => {
     if (initialData) {
       setRecipe({
         ...initialData,
         tags: initialData.tags || [],
-        ingredients: initialData.ingredients && initialData.ingredients.length > 0 ? initialData.ingredients : [defaultIngredient],
         steps: initialData.steps && initialData.steps.length > 0 ? initialData.steps : [{...defaultStep, stepNumber: 1}],
       });
     }
   }, [initialData]);
+
+  useEffect(() => {
+    const approved = allIngredients.filter(i => i.status === 'approved');
+    setApprovedIngredients(approved);
+  }, []);
+
+  useEffect(() => {
+    if (searchTerm) {
+      const filtered = approvedIngredients.filter(ingredient =>
+        ingredient.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredIngredients(filtered);
+    } else {
+      setFilteredIngredients([]);
+    }
+  }, [searchTerm, approvedIngredients]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setRecipe({ ...recipe, [name]: value });
   };
 
-  const handleIngredientChange = (index: number, event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleIngredientQuantityChange = (index: number, quantity: number) => {
     const values = [...recipe.ingredients];
-    const name = event.target.name as keyof Ingredient;
-    const value = event.target.value;
-    values[index] = { ...values[index], [name]: value };
+    values[index] = { ...values[index], quantity };
     setRecipe({ ...recipe, ingredients: values });
   };
 
-  const addIngredient = () => {
-    setRecipe({ ...recipe, ingredients: [...recipe.ingredients, defaultIngredient] });
+  const addIngredient = (ingredient: any) => {
+    if (recipe.ingredients.some(i => i.ingredientId === ingredient.id)) {
+      alert('Ingredient already added.');
+      return;
+    }
+    const newIngredient: RecipeIngredient = {
+      ingredientId: ingredient.id,
+      name: ingredient.name,
+      quantity: 1,
+      unit: ingredient.unit,
+    };
+    setRecipe({ ...recipe, ingredients: [...recipe.ingredients, newIngredient] });
+    setSearchTerm('');
   };
 
   const removeIngredient = (index: number) => {
@@ -112,6 +138,10 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
     e.preventDefault();
     if (recipe.ingredients.length === 0) {
         alert('At least one ingredient is required.');
+        return;
+    }
+    if (recipe.ingredients.some(i => i.quantity <= 0)) {
+        alert('Ingredient quantity must be greater than 0.');
         return;
     }
     if (recipe.steps.length === 0) {
@@ -174,40 +204,49 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
             <p className="mt-1 text-sm text-gray-500">List all the ingredients needed for this recipe.</p>
           </div>
           <div className="mt-6 space-y-4">
+            <div className="relative">
+                <input
+                    type="text"
+                    placeholder="Search for an ingredient..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md py-2 px-3"
+                />
+                {filteredIngredients.length > 0 && (
+                    <ul className="absolute z-10 w-full bg-white border border-gray-300 rounded-md mt-1 shadow-lg">
+                        {filteredIngredients.map(ingredient => (
+                            <li
+                                key={ingredient.id}
+                                onClick={() => addIngredient(ingredient)}
+                                className="p-2 hover:bg-gray-100 cursor-pointer"
+                            >
+                                {ingredient.name}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
             {recipe.ingredients.map((ingredient, index) => (
               <div key={index} className="p-4 border rounded-md shadow-sm">
                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-12">
-                  <div className="sm:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700">Ingredient Name</label>
-                    <input type="text" name="name" value={ingredient.name} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                  <div className="sm:col-span-5">
+                    <label className="block text-sm font-medium text-gray-700">Ingredient</label>
+                    <p className="mt-1 text-sm text-gray-900">{ingredient.name}</p>
                   </div>
-                  <div className="sm:col-span-2">
+                  <div className="sm:col-span-3">
                     <label className="block text-sm font-medium text-gray-700">Quantity</label>
-                    <input type="number" name="quantity" value={ingredient.quantity} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
+                    <input type="number" value={ingredient.quantity} onChange={e => handleIngredientQuantityChange(index, parseInt(e.target.value))} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-medium text-gray-700">Unit</label>
-                    <select name="unit" value={ingredient.unit} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
-                      {INGREDIENT_UNITS.map(unit => <option key={unit} value={unit}>{unit}</option>)}
-                    </select>
+                    <p className="mt-1 text-sm text-gray-900">{ingredient.unit}</p>
                   </div>
-                  <div className="sm:col-span-3">
-                    <label className="block text-sm font-medium text-gray-700">Source</label>
-                    <select name="source" value={ingredient.source} onChange={e => handleIngredientChange(index, e)} required className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md">
-                      {INGREDIENT_SOURCES.map(source => <option key={source} value={source}>{source}</option>)}
-                    </select>
-                  </div>
-                  <div className="sm:col-span-12">
-                    <label className="block text-sm font-medium text-gray-700">Notes</label>
-                    <textarea name="notes" value={ingredient.notes} onChange={e => handleIngredientChange(index, e)} rows={2} className="py-2 px-3 mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md" />
-                  </div>
-                </div>
-                <div className="text-right mt-4">
+                  <div className="sm:col-span-2 flex items-end">
                     <button type="button" onClick={() => removeIngredient(index)} className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">Remove</button>
+                  </div>
                 </div>
               </div>
             ))}
-            <button type="button" onClick={addIngredient} className="mt-2 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">Add Ingredient</button>
           </div>
         </div>
       )}

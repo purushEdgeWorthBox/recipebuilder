@@ -1,14 +1,31 @@
-export type Unit =
-  | "g" | "kg" | "mg"
-  | "ml" | "L" | "drops"
-  | "cup" | "piece";
+export type Concentration = "low" | "medium" | "high";
+export type StorageLocation = "refrigerator" | "toppings" | "peristaltic" | "ghee_dispenser" | "garnishing";
+export type Unit = "g" | "ml" | "pcs" | "tbsp" | "tsp" | "cup";
+export type IngredientStatus = "draft" | "quality_checked" | "approved" | "inactive";
 
-export type IngredientSource =
-  | "Refrigerator"
-  | "Toppings"
-  | "Garnishing"
-  | "Peristaltic Pump"
-  | "Other";
+export interface Ingredient {
+  id: string;
+  name: string;
+  description?: string;
+  concentration: Concentration;
+  storageLocation: StorageLocation;
+  hasExpiry: boolean;
+  expiryDate?: string;
+  shelfLifeInHours?: number;
+  storageTemperature?: number;
+  unit: Unit;
+  tags?: string[];
+  status: IngredientStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecipeIngredient {
+  ingredientId: string;
+  name: string;
+  quantity: number;
+  unit: string;
+}
 
 export type Subsystem =
   | "Refrigerator"
@@ -20,14 +37,6 @@ export type Subsystem =
   | "Blender"
   | "Garnishing"
   | "Cup Dispenser";
-
-export interface Ingredient {
-  name: string;
-  quantity: number;
-  unit: Unit;
-  source: IngredientSource;
-  notes?: string;
-}
 
 export interface Step {
   stepNumber: number;
@@ -49,10 +58,10 @@ export interface Recipe {
   prepTime?: number;
   cookTime?: number;
   servings?: number;
-  ingredients: Ingredient[];
+  ingredients: RecipeIngredient[];
   steps: Step[];
   notes?: string;
   tags?: string[];
-  createdAt: any; // Using 'any' for Firestore ServerTimestamp
-  updatedAt: any; // Using 'any' for Firestore ServerTimestamp
+  createdAt: string;
+  updatedAt: string;
 }

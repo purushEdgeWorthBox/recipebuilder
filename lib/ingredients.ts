@@ -1,0 +1,42 @@
+import { Ingredient } from './types';
+
+export const ingredients: Ingredient[] = [
+  {
+    id: '1',
+    name: 'Sugar',
+    description: 'Sweetener',
+    concentration: 'high',
+    storageLocation: 'toppings',
+    hasExpiry: false,
+    unit: 'g',
+    status: 'approved',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    name: 'Milk',
+    description: 'Dairy product',
+    concentration: 'low',
+    storageLocation: 'refrigerator',
+    hasExpiry: true,
+    expiryDate: new Date(new Date().setDate(new Date().getDate() + 7)).toISOString(),
+    storageTemperature: 4,
+    unit: 'ml',
+    status: 'approved',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: '3',
+    name: 'Coffee Beans',
+    concentration: 'medium',
+    storageLocation: 'peristaltic',
+    hasExpiry: false,
+    shelfLifeInHours: 720,
+    unit: 'g',
+    status: 'draft',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+];

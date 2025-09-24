@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { getRecipe } from '../../../lib/recipes';
 import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare } from 'lucide-react';
-import { Recipe, Step, Ingredient } from '../../../lib/types';
+import { Recipe, Step, RecipeIngredient } from '../../../lib/types';
 
 interface InfoCardProps {
   icon: React.ReactNode;
@@ -107,12 +107,13 @@ export default function RecipeDetailsPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-6">Ingredients</h2>
                   <ul className="space-y-4">
-                    {recipe.ingredients.map((ing: Ingredient, index: number) => (
-                      <li key={index} className="flex items-start">
+                    {recipe.ingredients.map((ing: RecipeIngredient) => (
+                      <li key={ing.ingredientId} className="flex items-start">
                         <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-4 flex-shrink-0"></div>
                         <div className="flex-1">
-                           <span className="font-semibold text-gray-800">{ing.quantity}{ing.unit} {ing.name}</span>
-                           {ing.source && <span className="block text-sm text-gray-500">from {ing.source}</span>}
+                          <Link href={`/ingredients/${ing.ingredientId}`} className="hover:underline">
+                            <span className="font-semibold text-gray-800 hover:text-green-600">{ing.quantity}{ing.unit} {ing.name}</span>
+                          </Link>
                         </div>
                       </li>
                     ))}
