@@ -1,13 +1,44 @@
 
 import { Recipe } from './types';
+import { v4 as uuidv4 } from 'uuid';
 
 let recipes: Recipe[] = [
   {
-    id: '1',
+    id: 'c22984ba-795d-4ddd-b294-b661e40c4976',
+    title: 'Test Recipe',
+    description: 'this is the main description of the recipe.',
+    cuisineType: 'Indian',
+    difficulty: 'Easy',
+    prepTime: 5,
+    cookTime: 10,
+    servings: 1,
+    ingredients: [
+      { name: 'Paneer', quantity: 200, unit: 'g', source: 'Refrigerator', notes: 'Cubed' },
+      { name: 'Spinach', quantity: 500, unit: 'g', source: 'Refrigerator', notes: 'Fresh' },
+      { name: 'Onion', quantity: 1, unit: 'piece', source: 'Other', notes: 'Finely chopped' },
+      { name: 'Tomatoes', quantity: 2, unit: 'piece', source: 'Other', notes: 'Pureed' },
+      { name: 'Garam Masala', quantity: 10, unit: 'g', source: 'Other', notes: 'Brand of your choice' },
+      { name: 'Fresh Cream', quantity: 20, unit: 'ml', source: 'Garnishing', notes: 'For garnish' }
+    ],
+    steps: [
+      { stepNumber: 1, instruction: 'Blanch the spinach and then puree it.', subsystem: 'Blender', duration: 180, temperature: 100, quantity: 500, unit: 'g', notes: 'Be careful with hot water' },
+      { stepNumber: 2, instruction: 'Sauté the onions until golden brown.', subsystem: 'Stirrer', duration: 300, temperature: 150, notes: 'Use a non-stick pan' },
+      { stepNumber: 3, instruction: 'Add the tomato puree and cook until the oil separates.', subsystem: 'Stirrer', duration: 480, temperature: 120, notes: 'Stir frequently' },
+      { stepNumber: 4, instruction: 'Add the spinach puree and garam masala. Cook for 5 minutes.', subsystem: 'Stirrer', duration: 300, temperature: 100 },
+      { stepNumber: 5, instruction: 'Add the paneer cubes and cook for 2 minutes.', subsystem: 'Stirrer', duration: 120, temperature: 90 },
+      { stepNumber: 6, instruction: 'Garnish with fresh cream and serve hot.', subsystem: 'Garnishing', quantity: 20, unit: 'ml', notes: 'Serve with naan or rice' }
+    ],
+    notes: 'this is the final notes for the recipe.',
+    tags: ['tag1', 'tag2', 'tag3', 'tag4', 'tag5'],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  },
+  {
+    id: 'd9af8093-d7d8-4bb7-8081-814d8e68aae8',
     title: 'Classic Tomato Soup',
     description: 'A creamy and delicious tomato soup.',
     cuisineType: 'Italian',
-    difficulty: 'Easy',
+    difficulty: 'Medium',
     prepTime: 10,
     cookTime: 20,
     servings: 4,
@@ -30,11 +61,11 @@ let recipes: Recipe[] = [
     updatedAt: new Date(),
   },
   {
-    id: '2',
+    id: 'd831d4c9-c1b6-4dac-891a-976ada77c3bf',
     title: 'Simple Chicken Stir-fry',
     description: 'A quick and healthy chicken stir-fry.',
     cuisineType: 'Asian',
-    difficulty: 'Medium',
+    difficulty: 'Hard',
     prepTime: 15,
     cookTime: 10,
     servings: 2,
@@ -55,14 +86,13 @@ let recipes: Recipe[] = [
     tags: ['stir-fry', 'chicken', 'healthy'],
     createdAt: new Date(),
     updatedAt: new Date(),
-  },
+  }
 ];
-let nextId = 3;
 
 export const createRecipe = async (recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> => {
   const newRecipe: Recipe = {
     ...recipeData,
-    id: (nextId++).toString(),
+    id: uuidv4(),
     createdAt: new Date(),
     updatedAt: new Date(),
   };

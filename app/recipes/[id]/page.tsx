@@ -57,7 +57,7 @@ export default function RecipeDetailsPage() {
     );
   }
 
-  const totalTime = (recipe.prepTime || 0) + (recipe.cookTime || 0);
+  const totalTime = Number(recipe.prepTime || 0) + Number(recipe.cookTime || 0);
 
   const InfoCard: React.FC<InfoCardProps> = ({ icon, label, value }) => (
     <div className="bg-gray-100 rounded-lg p-4 flex items-center">

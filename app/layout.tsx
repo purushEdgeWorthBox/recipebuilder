@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Food Bot Recipe Manager",
+  title: "Freshot Recipe Manager",
   description: "Create, manage, and share your recipes.",
 };
 

@@ -30,10 +30,10 @@ export default function RecipesPage() {
 
   const filteredRecipes = useMemo(() => {
     return recipes.filter(recipe => {
-      const searchMatch = searchTerm.trim() === '' || 
-                            recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            (recipe.description && recipe.description.toLowerCase().includes(searchTerm.toLowerCase()));
-      
+      const searchMatch = searchTerm.trim() === '' ||
+        recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (recipe.description && recipe.description.toLowerCase().includes(searchTerm.toLowerCase()));
+
       const cuisineMatch = !filters.cuisineType || recipe.cuisineType === filters.cuisineType;
       const difficultyMatch = !filters.difficulty || recipe.difficulty === filters.difficulty;
 
@@ -48,11 +48,11 @@ export default function RecipesPage() {
     <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-            <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Discover Recipes</h1>
-            <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">Your culinary adventure starts here.</p>
+          <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Discover Recipes</h1>
+          <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">Your culinary adventure starts here.</p>
         </div>
-        
-        <SearchAndFilter 
+
+        <SearchAndFilter
           onSearch={handleSearch}
           onFilterChange={handleFilterChange}
           cuisineTypes={cuisineTypes}

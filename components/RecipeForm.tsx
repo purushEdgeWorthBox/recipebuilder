@@ -97,7 +97,7 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
   const nextStep = () => {
     if (currentStep === 1) {
         if (!recipe.title || !recipe.difficulty) {
-            alert('Title and Difficulty are required.');
+            alert('Please provide recipe title.');
             return;
         }
     }
