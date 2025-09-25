@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import IngredientForm from '../../../../components/IngredientForm';
-import { ingredients } from '../../../../lib/ingredients';
+import { getIngredient, updateIngredient, deleteIngredient } from '../../../../lib/ingredients';
 import { Ingredient } from '../../../../lib/types';
 
 export default function EditIngredientPage() {
@@ -14,26 +14,23 @@ export default function EditIngredientPage() {
 
   useEffect(() => {
     if (typeof id === 'string') {
-      const foundIngredient = ingredients.find(i => i.id === id);
-      setIngredient(foundIngredient || null);
-      setLoading(false);
+      getIngredient(id).then(data => {
+        setIngredient(data);
+        setLoading(false);
+      });
     }
   }, [id]);
 
-  const handleSave = async (ingredientData: Partial<Ingredient>) => {
+  const handleSave = async (ingredientData: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (typeof id === 'string') {
-        console.log('Updating ingredient:', id, ingredientData);
-        // In a real app, you'd call a function to update the data, e.g.:
-        // await updateIngredient(id, ingredientData);
+        await updateIngredient(id, ingredientData);
         router.push(`/ingredients/${id}`);
     }
   };
 
   const handleDelete = async () => {
     if (typeof id === 'string' && window.confirm('Are you sure you want to delete this ingredient?')) {
-      console.log('Deleting ingredient:', id);
-      // In a real app, you'd call a function to delete the data, e.g.:
-      // await deleteIngredient(id);
+      await deleteIngredient(id);
       router.push('/ingredients');
     }
   };

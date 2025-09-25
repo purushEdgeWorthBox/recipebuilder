@@ -79,7 +79,7 @@ export default function Navbar() {
                   </Link>
                   <Link href="/ingredients/new">
                     <span className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                      <Droplets className="w-5 h-5 text-blue-500" />
+                      <Droplets className="w-5 h-5 text-green-500" />
                       <span>New Ingredient</span>
                     </span>
                   </Link>

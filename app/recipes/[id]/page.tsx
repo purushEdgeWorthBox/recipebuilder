@@ -107,8 +107,8 @@ export default function RecipeDetailsPage() {
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-6">Ingredients</h2>
                   <ul className="space-y-4">
-                    {recipe.ingredients.map((ing: RecipeIngredient) => (
-                      <li key={ing.ingredientId} className="flex items-start">
+                    {recipe.ingredients.map((ing: RecipeIngredient, index: number) => (
+                      <li key={`${ing.ingredientId}-${index}`} className="flex items-start">
                         <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-4 flex-shrink-0"></div>
                         <div className="flex-1">
                           <Link href={`/ingredients/${ing.ingredientId}`} className="hover:underline">

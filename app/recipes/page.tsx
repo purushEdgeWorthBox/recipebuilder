@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react';
+import Link from 'next/link';
 import { getRecipes } from '../../lib/recipes';
 import RecipeCard from '../../components/RecipeCard';
 import SearchAndFilter from '../../components/SearchAndFilter';
 import { Recipe } from '../../lib/types';
+import { Plus } from 'lucide-react';
 
 export default function RecipesPage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -45,11 +47,19 @@ export default function RecipesPage() {
   const difficulties = useMemo(() => Array.from(new Set(recipes.map(r => r.difficulty))), [recipes]);
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Discover Recipes</h1>
-          <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">Your culinary adventure starts here.</p>
+        <div className="flex justify-between items-center mb-12">
+            <div>
+                <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Discover Recipes</h1>
+                <p className="mt-2 text-xl text-gray-500">Your culinary adventure starts here.</p>
+            </div>
+            <Link href="/recipes/new">
+                <button className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-300">
+                    <Plus className="-ml-1 mr-2 h-5 w-5" />
+                    Add Recipe
+                </button>
+            </Link>
         </div>
 
         <SearchAndFilter
@@ -60,7 +70,7 @@ export default function RecipesPage() {
         />
 
         {filteredRecipes.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
             {filteredRecipes.map((recipe) => (
               <RecipeCard key={recipe.id} recipe={recipe} />
             ))}

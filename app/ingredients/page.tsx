@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react';
+import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { ingredients as allIngredients } from '../../lib/ingredients';
 import IngredientCard from '../../components/IngredientCard';
 import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
@@ -42,11 +44,19 @@ export default function IngredientsPage() {
   const allTags = useMemo(() => Array.from(new Set(ingredients.flatMap(i => i.tags || []))), [ingredients]);
 
   return (
-    <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Ingredients</h1>
-          <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500">Manage your ingredients here.</p>
+        <div className="flex justify-between items-center mb-12">
+          <div>
+            <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Ingredients</h1>
+            <p className="mt-2 text-xl text-gray-500">Manage your ingredients here.</p>
+          </div>
+          <Link href="/ingredients/new">
+            <button className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-300">
+              <Plus className="-ml-1 mr-2 h-5 w-5" />
+              Add Ingredient
+            </button>
+          </Link>
         </div>
 
         <IngredientSearchAndFilter
@@ -58,7 +68,7 @@ export default function IngredientsPage() {
         />
 
         {filteredIngredients.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
             {filteredIngredients.map((ingredient) => (
               <IngredientCard key={ingredient.id} ingredient={ingredient} />
             ))}

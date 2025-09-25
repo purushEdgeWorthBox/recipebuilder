@@ -20,8 +20,8 @@ export default function HomePage() {
         </Link>
         <Link href="/ingredients">
           <div className="group block bg-white rounded-2xl shadow-lg transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 p-8 text-center">
-            <Droplets className="w-16 h-16 mx-auto text-blue-500" />
-            <h2 className="mt-6 text-2xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-300">Manage Ingredients</h2>
+            <Droplets className="w-16 h-16 mx-auto text-green-500" />
+            <h2 className="mt-6 text-2xl font-bold text-gray-900 group-hover:text-green-600 transition-colors duration-300">Manage Ingredients</h2>
             <p className="mt-2 text-gray-600">Keep track of all your kitchen ingredients.</p>
           </div>
         </Link>

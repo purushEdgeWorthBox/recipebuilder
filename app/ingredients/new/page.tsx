@@ -3,15 +3,14 @@
 import { useRouter } from 'next/navigation';
 import IngredientForm from '../../../components/IngredientForm';
 import { Ingredient } from '../../../lib/types';
+import { addIngredient } from '../../../lib/ingredients';
 
 export default function NewIngredientPage() {
   const router = useRouter();
 
   const handleSave = async (ingredientData: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>) => {
     try {
-      // In a real app, you'd call a function to save the data, e.g.:
-      // await createIngredient(ingredientData);
-      console.log('Saving ingredient:', ingredientData);
+      await addIngredient(ingredientData);
       router.push('/ingredients');
     } catch (error) {
       console.error('Failed to create ingredient:', error);
