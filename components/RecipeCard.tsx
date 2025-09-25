@@ -1,56 +1,53 @@
+'use client'
 
 import Link from 'next/link';
-import { Recipe } from '../lib/types';
-import { Clock, Users } from 'lucide-react';
+import { Recipe, RecipeStatus } from '../lib/types';
+import { Clock, Users, BarChart, Soup, Edit, Trash2, Bot, UserCheck, ShieldCheck } from 'lucide-react';
 
 interface RecipeCardProps {
   recipe: Recipe;
+  onDelete: (id: string) => void;
 }
 
-const difficultyColors: { [key in Recipe['difficulty']]: string } = {
-  Easy: 'bg-green-100 text-green-800',
-  Medium: 'bg-yellow-100 text-yellow-800',
-  Hard: 'bg-red-100 text-red-800',
+const statusIndicator: { [key in RecipeStatus]: { text: string; bg: string; icon: React.ReactNode } } = {
+  draft: { text: 'text-gray-800', bg: 'bg-gray-200', icon: <Edit className="h-4 w-4" /> },
+  'bot validated': { text: 'text-blue-800', bg: 'bg-blue-100', icon: <Bot className="h-4 w-4" /> },
+  'taste tested': { text: 'text-yellow-800', bg: 'bg-yellow-100', icon: <UserCheck className="h-4 w-4" /> },
+  approved: { text: 'text-green-800', bg: 'bg-green-100', icon: <ShieldCheck className="h-4 w-4" /> },
 };
 
-export default function RecipeCard({ recipe }: RecipeCardProps) {
+export default function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
+  const totalTime = Number(recipe.prepTime || 0) + Number(recipe.cookTime || 0);
+  const currentStatus = statusIndicator[recipe.status];
 
   return (
-    <Link href={`/recipes/${recipe.id}`}>
-        <div className="group block bg-white rounded-xl shadow-lg transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 overflow-hidden border border-gray-200/80">
-            <div className="p-6">
-                <div className="flex justify-between items-start mb-3">
-                    <div>
-                        <h3 className="text-xl font-bold text-gray-800 group-hover:text-green-700 transition-colors duration-300">{recipe.title}</h3>
-                        <p className="text-sm text-gray-500 mt-1">{recipe.cuisineType}</p>
-                    </div>
-                    <span className={`px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase ${difficultyColors[recipe.difficulty]}`}>
-                        {recipe.difficulty}
-                    </span>
-                </div>
-
-                <p className="text-gray-600 text-sm mb-6 h-12 overflow-hidden">{recipe.description}</p>
-
-                <div className="flex justify-between items-center text-sm text-gray-700">
-                    <div className="flex items-center gap-4">
-                        <span className="flex items-center"><Clock size={16} className="mr-2 text-gray-500"/> {recipe.prepTime + recipe.cookTime} min</span>
-                        <span className="flex items-center"><Users size={16} className="mr-2 text-gray-500"/> {recipe.servings} servings</span>
-                    </div>
-                </div>
-            </div>
-
-            {recipe.tags && recipe.tags.length > 0 && (
-                <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">
-                    <div className="flex flex-wrap gap-2">
-                        {recipe.tags.map(tag => (
-                            <span key={tag} className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
-                                {tag}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            )}
+    <div className="bg-white rounded-2xl shadow-md overflow-hidden transform hover:-translate-y-1.5 transition-all duration-300 ease-in-out group">
+      <div className="p-5">
+        <div className="flex justify-between items-start">
+          <Link href={`/recipes/${recipe.id}`} className="block">
+            <h3 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors duration-300">{recipe.title}</h3>
+          </Link>
+          <div className={`flex items-center text-xs font-semibold px-2.5 py-1 rounded-full ${currentStatus.bg} ${currentStatus.text}`}>
+            {currentStatus.icon}
+            <span className="ml-1.5">{recipe.status}</span>
+          </div>
         </div>
-    </Link>
+        <p className="text-gray-500 mt-2 text-sm h-10 overflow-hidden">{recipe.description}</p>
+        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-gray-700">
+          <div className="flex items-center"><Clock className="h-4 w-4 mr-2 text-green-500" /> {totalTime} min</div>
+          <div className="flex items-center"><Users className="h-4 w-4 mr-2 text-green-500" /> {recipe.servings} servings</div>
+          <div className="flex items-center"><BarChart className="h-4 w-4 mr-2 text-green-500" /> {recipe.difficulty}</div>
+          <div className="flex items-center"><Soup className="h-4 w-4 mr-2 text-green-500" /> {recipe.cuisineType}</div>
+        </div>
+      </div>
+      <div className="bg-gray-50 px-5 py-3 flex justify-end items-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <Link href={`/recipes/${recipe.id}/edit`} className="text-gray-500 hover:text-green-600 transition-colors">
+          <Edit className="h-5 w-5" />
+        </Link>
+        <button onClick={() => onDelete(recipe.id)} className="text-gray-500 hover:text-red-600 transition-colors">
+          <Trash2 className="h-5 w-5" />
+        </button>
+      </div>
+    </div>
   );
 }

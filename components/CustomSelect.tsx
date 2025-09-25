@@ -1,26 +1,30 @@
 'use client'
 
-import { Fragment, useState } from 'react'
+import { Fragment } from 'react'
 import { Listbox, Transition } from '@headlessui/react'
 import { Check, ChevronDown } from 'lucide-react'
 
+interface Option {
+  value: string;
+  label: string;
+}
+
 interface CustomSelectProps {
-  options: string[];
+  options: Option[];
   value: string;
   onChange: (value: string) => void;
-  placeholder: string;
+  placeholder?: string;
 }
 
 export default function CustomSelect({ options, value, onChange, placeholder }: CustomSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const selected = value || placeholder;
+  const selectedOption = options.find(option => option.value === value);
 
   return (
     <div className="w-full">
       <Listbox value={value} onChange={onChange}>
         <div className="relative mt-1">
-          <Listbox.Button className="relative w-full cursor-default rounded-lg bg-white py-3 pl-3 pr-10 text-left shadow-md focus:outline-none focus-visible:border-green-500 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-green-300 sm:text-sm">
-            <span className="block truncate">{selected}</span>
+          <Listbox.Button className="relative w-full cursor-default rounded-md bg-white py-2 pl-3 pr-10 text-left shadow-sm border border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 sm:text-sm">
+            <span className="block truncate">{selectedOption ? selectedOption.label : placeholder}</span>
             <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
               <ChevronDown
                 className="h-5 w-5 text-gray-400"
@@ -43,7 +47,7 @@ export default function CustomSelect({ options, value, onChange, placeholder }: 
                       active ? 'bg-green-100 text-green-900' : 'text-gray-900'
                     }`
                   }
-                  value={option}
+                  value={option.value}
                 >
                   {({ selected }) => (
                     <>
@@ -52,7 +56,7 @@ export default function CustomSelect({ options, value, onChange, placeholder }: 
                           selected ? 'font-medium' : 'font-normal'
                         }`}
                       >
-                        {option}
+                        {option.label}
                       </span>
                       {selected ? (
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-green-600">

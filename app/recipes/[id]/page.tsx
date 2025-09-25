@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { getRecipe } from '../../../lib/recipes';
-import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare } from 'lucide-react';
-import { Recipe, Step, RecipeIngredient } from '../../../lib/types';
+import { getRecipe, updateRecipeStatus } from '../../../lib/recipes';
+import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare, CheckCircle } from 'lucide-react';
+import { Recipe, Step, RecipeIngredient, RecipeStatus } from '../../../lib/types';
+import StatusStepper from '../../../components/StatusStepper';
 
 interface InfoCardProps {
   icon: React.ReactNode;
@@ -34,6 +35,17 @@ export default function RecipeDetailsPage() {
       fetchRecipe();
     }
   }, [id]);
+
+  const handleStatusChange = async (newStatus: RecipeStatus) => {
+    if (recipe) {
+      try {
+        await updateRecipeStatus(recipe.id, newStatus);
+        setRecipe({ ...recipe, status: newStatus });
+      } catch (error) {
+        console.error("Failed to update recipe status:", error);
+      }
+    }
+  };
 
   if (loading) {
     return (
@@ -94,16 +106,18 @@ export default function RecipeDetailsPage() {
             </div>
 
             {/* Info Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mb-12">
               <InfoCard icon={<Clock className="w-6 h-6 text-green-600" />} label="Total Time" value={`${totalTime} min`} />
               <InfoCard icon={<Users className="w-6 h-6 text-green-600" />} label="Servings" value={recipe.servings} />
               <InfoCard icon={<BarChart className="w-6 h-6 text-green-600" />} label="Difficulty" value={recipe.difficulty} />
               <InfoCard icon={<Soup className="w-6 h-6 text-green-600" />} label="Cuisine" value={recipe.cuisineType} />
+              <InfoCard icon={<CheckCircle className="w-6 h-6 text-green-600" />} label="Status" value={recipe.status} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
               {/* Left Column - Ingredients & Notes */}
               <div className="lg:col-span-1 space-y-10">
+                <StatusStepper currentStatus={recipe.status} onStatusChange={handleStatusChange} />
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-6">Ingredients</h2>
                   <ul className="space-y-4">

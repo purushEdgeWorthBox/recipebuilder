@@ -3,6 +3,7 @@ export type Concentration = "low" | "medium" | "high";
 export type StorageLocation = "refrigerator" | "toppings" | "peristaltic" | "ghee_dispenser" | "garnishing";
 export type Unit = "g" | "ml" | "pcs" | "tbsp" | "tsp" | "cup";
 export type IngredientStatus = "draft" | "quality_checked" | "approved" | "inactive";
+export type RecipeStatus = "draft" | "bot validated" | "taste tested" | "approved";
 export type Subsystem = "Refrigerator" | "Steamer" | "Stirrer" | "Ghee Dispenser" | "Toppings" | "Peristaltic" | "Blender" | "Garnishing" | "Cup Dispenser";
 
 export interface Ingredient {
@@ -51,6 +52,7 @@ export interface Recipe {
     servings: number;
     ingredients: RecipeIngredient[];
     steps: Step[];
+    status: RecipeStatus;
     notes?: string;
     tags?: string[];
     createdAt: string;

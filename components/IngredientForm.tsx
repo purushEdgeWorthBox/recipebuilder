@@ -9,6 +9,10 @@ const STORAGE_LOCATIONS: StorageLocation[] = ["refrigerator", "toppings", "peris
 const UNITS: Unit[] = ["g", "ml", "pcs", "tbsp", "tsp", "cup"];
 const STATUSES: IngredientStatus[] = ["draft", "quality_checked", "approved", "inactive"];
 
+const concentrationOptions = CONCENTRATIONS.map(c => ({ value: c, label: c }));
+const storageLocationOptions = STORAGE_LOCATIONS.map(sl => ({ value: sl, label: sl }));
+const unitOptions = UNITS.map(u => ({ value: u, label: u }));
+
 interface IngredientFormProps {
   onSave: (ingredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>) => void;
   initialData?: Partial<Ingredient> | null;
@@ -41,8 +45,8 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
 
   const handleSelectChange = (name: string, value: string) => {
     setIngredient({ ...ingredient, [name]: value });
-  };
-  
+  };  
+
   const handleTagsChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     const tags = value.split(',').map(tag => tag.trim());
@@ -55,7 +59,7 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 divide-y divide-gray-200">
+    <form onSubmit={handleSubmit} className="space-y-8">
         <div className="space-y-6 pt-8">
           <div>
             <h3 className="text-lg leading-6 font-medium text-gray-900">General Information</h3>
@@ -73,7 +77,7 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
             <div className="sm:col-span-3">
               <label htmlFor="concentration" className="block text-sm font-medium text-gray-700">Concentration</label>
               <CustomSelect 
-                options={CONCENTRATIONS} 
+                options={concentrationOptions} 
                 value={ingredient.concentration} 
                 onChange={(value) => handleSelectChange('concentration', value)} 
                 placeholder="Select..." 
@@ -82,7 +86,7 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
             <div className="sm:col-span-3">
               <label htmlFor="storageLocation" className="block text-sm font-medium text-gray-700">Storage Location</label>
               <CustomSelect 
-                options={STORAGE_LOCATIONS} 
+                options={storageLocationOptions} 
                 value={ingredient.storageLocation} 
                 onChange={(value) => handleSelectChange('storageLocation', value)} 
                 placeholder="Select..." 
@@ -91,7 +95,7 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
             <div className="sm:col-span-3">
                 <label htmlFor="unit" className="block text-sm font-medium text-gray-700">Unit</label>
                 <CustomSelect 
-                  options={UNITS} 
+                  options={unitOptions} 
                   value={ingredient.unit} 
                   onChange={(value) => handleSelectChange('unit', value)} 
                   placeholder="Select..." 
