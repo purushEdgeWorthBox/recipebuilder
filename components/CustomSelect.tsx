@@ -21,7 +21,7 @@ export default function CustomSelect({ options, value, onChange, placeholder }: 
 
   return (
     <div className="w-full">
-      <Listbox value={value} onChange={onChange}>
+      <Listbox value={value || ''} onChange={onChange}>
         <div className="relative mt-1">
           <Listbox.Button className="relative w-full cursor-default rounded-md bg-white py-2 pl-3 pr-10 text-left shadow-sm border border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 sm:text-sm">
             <span className="block truncate">{selectedOption ? selectedOption.label : placeholder}</span>
@@ -38,7 +38,7 @@ export default function CustomSelect({ options, value, onChange, placeholder }: 
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Listbox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm z-10">
+            <Listbox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm z-50">
               {options.map((option, optionIdx) => (
                 <Listbox.Option
                   key={optionIdx}

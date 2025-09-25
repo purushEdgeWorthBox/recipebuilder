@@ -7,6 +7,7 @@ import { ingredients as allIngredients } from '../../lib/ingredients';
 import IngredientCard from '../../components/IngredientCard';
 import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
 import { Ingredient } from '../../lib/types';
+import CustomSelect from '../../components/CustomSelect';
 
 export default function IngredientsPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
