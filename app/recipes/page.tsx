@@ -75,10 +75,12 @@ export default function RecipesPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-5xl font-extrabold text-gray-900">Your Recipes</h1>
-          <Link href="/recipes/new" className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-transform transform hover:scale-105">
-            <PlusCircle className="-ml-1 mr-3 h-6 w-6" />
-            New Recipe
-          </Link>
+          {/* <Link href="/recipes/new" >
+          <button className="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-transform transform hover:scale-105">
+           <PlusCircle className="-ml-1 mr-3 h-6 w-6" />
+           New Recipe
+           </button>
+          </Link> */}
         </div>
 
         <div className="mb-12">
@@ -131,7 +133,7 @@ export default function RecipesPage() {
         {filteredRecipes.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredRecipes.map(recipe => (
-              <RecipeCard key={recipe.id} recipe={recipe} onDelete={handleDelete} />
+              <RecipeCard key={recipe.id} recipe={recipe} />
             ))}
           </div>
         ) : (

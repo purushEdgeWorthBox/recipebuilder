@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getIngredient, updateIngredient, deleteIngredient } from '@/lib/ingredients';
 import { Ingredient, IngredientStatus } from '@/lib/types';
-import { ChevronRight, Edit, Trash2, Calendar, Clock, Thermometer, Tag, FlaskConical, Warehouse, Ruler, TestTubeDiagonal, Info, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Edit, Trash2, Calendar, Clock, Thermometer, Tag, FlaskConical, Warehouse, Ruler, TestTubeDiagonal, Info, ShieldCheck } from 'lucide-react';
 
 const statusConfig: { [key in IngredientStatus]: { color: string; label: string; icon: React.ReactNode } } = {
     draft: { color: 'border-gray-300 bg-gray-100 text-gray-800', label: 'Draft', icon: <Info size={16} /> },
@@ -76,6 +76,9 @@ export default function IngredientPage() {
                             {ingredient.description && <p className="mt-3 text-lg text-gray-600 max-w-2xl">{ingredient.description}</p>}
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0 mt-2 sm:mt-0">
+                             <button onClick={() => router.back()} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+                                <ArrowLeft size={16} /> Back
+                            </button>
                             <button onClick={() => router.push(`/ingredients/${id}/edit`)} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
                                 <Edit size={16} /> Edit
                             </button>
@@ -104,13 +107,10 @@ export default function IngredientPage() {
                             </div>
                         </DetailCard>
 
-                        <DetailCard title="Storage & Expiry">
+                        <DetailCard title="Storage">
                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
                                 <DetailItem icon={<Warehouse size={24} />} label="Storage Location" value={ingredient.storageLocation} />
                                 <DetailItem icon={<Clock size={24} />} label="Shelf Life" value={`${ingredient.shelfLifeInHours} hours`} />
-                                {ingredient.hasExpiry && ingredient.expiryDate && (
-                                    <DetailItem icon={<Calendar size={24} />} label="Expiry Date" value={new Date(ingredient.expiryDate).toLocaleDateString()} />
-                                )}
                                 {ingredient.storageLocation === 'refrigerator' && ingredient.storageTemperature !== undefined && (
                                     <DetailItem icon={<Thermometer size={24} />} label="Storage Temp" value={`${ingredient.storageTemperature}°C`} />
                                 )}

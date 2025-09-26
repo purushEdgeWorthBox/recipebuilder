@@ -2,6 +2,7 @@
 
 import { Search, ListFilter, Tag, Warehouse } from 'lucide-react';
 import { Ingredient } from '../lib/types';
+import CustomSelect from './CustomSelect';
 
 interface IngredientSearchAndFilterProps {
   onSearch: (searchTerm: string) => void;
@@ -9,9 +10,10 @@ interface IngredientSearchAndFilterProps {
   statuses: string[];
   storageLocations: string[];
   tags: string[];
+  filters: { status: string; storageLocation: string; tags: string };
 }
 
-export default function IngredientSearchAndFilter({ onSearch, onFilterChange, statuses, storageLocations, tags }: IngredientSearchAndFilterProps) {
+export default function IngredientSearchAndFilter({ onSearch, onFilterChange, statuses, storageLocations, tags, filters }: IngredientSearchAndFilterProps) {
   return (
     <div className="mb-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -28,35 +30,32 @@ export default function IngredientSearchAndFilter({ onSearch, onFilterChange, st
             </div>
             <div className="md:col-span-3 flex items-center justify-end space-x-4">
                 <div className="relative">
-                    <select
-                        onChange={(e) => onFilterChange('status', e.target.value)}
-                        className="w-full md:w-auto pl-12 pr-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md appearance-none"
-                    >
-                        <option value="">All Statuses</option>
-                        {statuses.map((status, index) => <option key={`${status}-${index}`} value={status}>{status}</option>)}
-                    </select>
+                    <CustomSelect
+                        options={[{ value: '', label: 'All Statuses' }, ...statuses.map(s => ({ value: s, label: s }))]} 
+                        value={filters.status}
+                        onChange={(value) => onFilterChange('status', value)}
+                        placeholder="All Statuses"
+                    />
                     <ListFilter className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 </div>
 
                 <div className="relative">
-                    <select
-                        onChange={(e) => onFilterChange('storageLocation', e.target.value)}
-                        className="w-full md:w-auto pl-12 pr-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md appearance-none"
-                    >
-                        <option value="">All Storage Locations</option>
-                        {storageLocations.map((location, index) => <option key={`${location}-${index}`} value={location}>{location}</option>)}
-                    </select>
+                     <CustomSelect
+                        options={[{ value: '', label: 'All Storage Locations' }, ...storageLocations.map(l => ({ value: l, label: l }))]} 
+                        value={filters.storageLocation}
+                        onChange={(value) => onFilterChange('storageLocation', value)}
+                        placeholder="All Storage Locations"
+                    />
                     <Warehouse className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 </div>
 
                 <div className="relative">
-                    <select
-                        onChange={(e) => onFilterChange('tags', e.target.value)}
-                        className="w-full md:w-auto pl-12 pr-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md appearance-none"
-                    >
-                        <option value="">All Tags</option>
-                        {tags.map((tag, index) => <option key={`${tag}-${index}`} value={tag}>{tag}</option>)}
-                    </select>
+                    <CustomSelect
+                        options={[{ value: '', label: 'All Tags' }, ...tags.map(t => ({ value: t, label: t }))]} 
+                        value={filters.tags}
+                        onChange={(value) => onFilterChange('tags', value)}
+                        placeholder="All Tags"
+                    />
                     <Tag className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 </div>
             </div>

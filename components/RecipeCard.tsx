@@ -3,11 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { Recipe, RecipeStatus } from '../lib/types';
-import { Clock, Users, ChefHat, Trash2 } from 'lucide-react';
+import { Clock, Users, ChefHat } from 'lucide-react';
 
 interface RecipeCardProps {
   recipe: Recipe;
-  onDelete: (id: string) => void;
 }
 
 const statusBorderColors: { [key in RecipeStatus]: string } = {
@@ -34,13 +33,7 @@ const InfoItem = ({ icon, label, value }: { icon: React.ReactElement, label: str
     </div>
 );
 
-export default function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
-  const handleDelete = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onDelete(recipe.id);
-  };
-
+export default function RecipeCard({ recipe }: RecipeCardProps) {
   return (
     <div className={`group flex flex-col h-full bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-1.5 border-t-4 ${statusBorderColors[recipe.status]}`}>
       <Link href={`/recipes/${recipe.id}`} className="block h-full">
@@ -64,9 +57,6 @@ export default function RecipeCard({ recipe, onDelete }: RecipeCardProps) {
           </div>
         </div>
       </Link>
-      <button onClick={handleDelete} className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:bg-red-600">
-        <Trash2 size={16} />
-      </button>
     </div>
   );
 }

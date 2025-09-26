@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import {  PlusCircle } from 'lucide-react';
 import { ingredients as allIngredients } from '../../lib/ingredients';
 import IngredientCard from '../../components/IngredientCard';
 import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
@@ -52,12 +52,12 @@ export default function IngredientsPage() {
             <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Ingredients</h1>
             <p className="mt-2 text-xl text-gray-500">Manage your ingredients here.</p>
           </div>
-          <Link href="/ingredients/new">
-            <button className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-300">
-              <Plus className="-ml-1 mr-2 h-5 w-5" />
+          {/* <Link href="/ingredients/new">
+            <button className="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-transform transform hover:scale-105">
+              <PlusCircle className="-ml-1 mr-3 h-6 w-6" />
               Add Ingredient
             </button>
-          </Link>
+          </Link> */}
         </div>
 
         <IngredientSearchAndFilter
@@ -66,6 +66,7 @@ export default function IngredientsPage() {
           statuses={statuses}
           storageLocations={storageLocations}
           tags={allTags}
+          filters={filters}
         />
 
         {filteredIngredients.length > 0 ? (
