@@ -27,7 +27,7 @@ export default function CustomSelect({ options, value, onChange, placeholder }: 
     <div className="w-full">
       <Listbox value={value || ''} onChange={onChange}>
         <div className="relative mt-1">
-          <ListboxButton className="relative w-full cursor-default rounded-md bg-white py-2 pl-3 pr-10 text-left shadow-sm border border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 sm:text-sm">
+          <ListboxButton className="relative w-full cursor-default rounded-md bg-white py-2 pl-10 pr-10 text-left shadow-sm border border-gray-300 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 sm:text-sm">
             <span className="block truncate">{selectedOption ? selectedOption.label : placeholder}</span>
             <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
               <ChevronDown

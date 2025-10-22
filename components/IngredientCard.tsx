@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Ingredient } from '../lib/types';
 import { Droplet, Thermometer, Clock, Warehouse } from 'lucide-react';
+import { JSX } from 'react';
 
 interface IngredientCardProps {
   ingredient: Ingredient;
@@ -44,29 +45,28 @@ export default function IngredientCard({ ingredient }: IngredientCardProps) {
             </span>
           </div>
           
-          <p className="text-gray-600 text-sm mb-5 h-10 overflow-hidden">{ingredient.description}</p>
-
-          <div className="grid grid-cols-2 gap-4">
-            <InfoItem icon={<Clock size={16} />} label="Shelf Life" value={`${ingredient.shelfLifeInHours}h`} />
-            <InfoItem icon={<Warehouse size={16} />} label="Stored In" value={ingredient.storageLocation} />
-            <InfoItem icon={<Droplet size={16} />} label="Concentration" value={ingredient.concentration} />
-            {ingredient.storageTemperature && 
-              <InfoItem icon={<Thermometer size={16} />} label="Temp" value={`${ingredient.storageTemperature}°C`} />
-            }
-          </div>
-        </div>
-        
-        {ingredient.tags && ingredient.tags.length > 0 && (
-            <div className="px-5 py-3 bg-gray-50 rounded-b-lg border-t border-gray-100">
-                <div className="flex flex-wrap gap-2">
-                    {ingredient.tags.map(tag => (
-                        <span key={tag} className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+          <div className="relative mb-5 h-10">
+            <p className="text-gray-600 text-sm overflow-hidden pr-4 h-full">{ingredient.description}</p>
+            {ingredient.tags && ingredient.tags.length > 0 && (
+                <div className="absolute bottom-0 right-0 flex flex-wrap gap-1 justify-end">
+                    {ingredient.tags.slice(0, 2).map(tag => (
+                        <span key={tag} className="px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-medium">
                             {tag}
                         </span>
                     ))}
                 </div>
-            </div>
-        )}
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <InfoItem icon={<Clock size={20} />} label="Shelf Life" value={`${ingredient.shelfLifeInHours}h`} />
+            <InfoItem icon={<Warehouse size={20} />} label="Stored In" value={ingredient.storageLocation} />
+            <InfoItem icon={<Droplet size={20} />} label="Concentration" value={ingredient.concentration} />
+            {ingredient.storageTemperature && 
+              <InfoItem icon={<Thermometer size={20} />} label="Temp" value={`${ingredient.storageTemperature}°C`} />
+            }
+          </div>
+        </div>
       </div>
     </Link>
   );

@@ -3,6 +3,7 @@
 import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { Ingredient, Concentration, StorageLocation, Unit, IngredientStatus } from '../lib/types';
 import CustomSelect from './CustomSelect';
+import { getIngredients } from '../lib/ingredients';
 
 const CONCENTRATIONS: Concentration[] = ["low", "medium", "high"];
 const STORAGE_LOCATIONS: StorageLocation[] = ["refrigerator", "toppings", "peristaltic", "ghee_dispenser", "garnishing"];
@@ -17,6 +18,7 @@ interface IngredientFormProps {
   onSave: (ingredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>) => void;
   initialData?: Partial<Ingredient> | null;
   onDelete?: () => void;
+  ingredientId?: string | null;
 }
 
 const newIngredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'> = {
@@ -30,12 +32,37 @@ const newIngredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'> = {
     tags: [],
 };
 
-export default function IngredientForm({ onSave, initialData, onDelete }: IngredientFormProps) {
+export default function IngredientForm({ onSave, initialData, onDelete, ingredientId }: IngredientFormProps) {
   const [ingredient, setIngredient] = useState<Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>>({ ...newIngredient, ...(initialData || {}) });
+  const [allIngredients, setAllIngredients] = useState<Ingredient[]>([]);
+  const [nameError, setNameError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchIngredients = async () => {
+      const ingredients = await getIngredients();
+      setAllIngredients(ingredients);
+    };
+    fetchIngredients();
+  }, []);
 
   useEffect(() => {
     setIngredient({ ...newIngredient, ...(initialData || {}) });
   }, [initialData]);
+
+  const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const newName = e.target.value;
+    setIngredient({ ...ingredient, name: newName });
+
+    if (
+      allIngredients.some(
+        (i) => i.name.toLowerCase() === newName.toLowerCase().trim() && i.id !== ingredientId
+      )
+    ) {
+      setNameError('An ingredient with this name already exists.');
+    } else {
+      setNameError(null);
+    }
+  };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -55,7 +82,9 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSave(ingredient);
+    if (!nameError) {
+      onSave(ingredient);
+    }
   };
 
   return (
@@ -68,7 +97,8 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
           <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
             <div className="sm:col-span-6">
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
-              <input type="text" name="name" id="name" value={ingredient.name} onChange={handleChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md py-2 px-3" />
+              <input type="text" name="name" id="name" value={ingredient.name} onChange={handleNameChange} required className="mt-1 block w-full shadow-sm sm:text-sm focus:ring-green-500 focus:border-green-500 border-gray-300 rounded-md py-2 px-3" />
+              {nameError && <p className="mt-2 text-sm text-red-600">{nameError}</p>}
             </div>
             <div className="sm:col-span-6">
               <label htmlFor="description" className="block text-sm font-medium text-gray-700">Description</label>
@@ -154,7 +184,7 @@ export default function IngredientForm({ onSave, initialData, onDelete }: Ingred
                 )}
             </div>
             <div className="flex">
-                <button type="submit" className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
+                <button type="submit" disabled={!!nameError} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
                     {initialData ? 'Save Changes' : 'Save'}
                 </button>
             </div>

@@ -50,10 +50,10 @@ export default function RecipeCard({ recipe }: RecipeCardProps) {
           <div className="flex-grow" />
 
           <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
-            <InfoItem icon={<Clock size={16} />} label="Prep Time" value={`${recipe.prepTime} min`} />
-            <InfoItem icon={<Clock size={16} />} label="Cook Time" value={`${recipe.cookTime} min`} />
-            <InfoItem icon={<Users size={16} />} label="Servings" value={recipe.servings} />
-            <InfoItem icon={<ChefHat size={16} />} label="Difficulty" value={recipe.difficulty} />
+            <InfoItem icon={<Clock size={20} />} label="Prep Time" value={`${recipe.prepTime} min`} />
+            <InfoItem icon={<Clock size={20} />} label="Cook Time" value={`${recipe.cookTime} min`} />
+            <InfoItem icon={<Users size={20} />} label="Servings" value={recipe.servings} />
+            <InfoItem icon={<ChefHat size={20} />} label="Difficulty" value={recipe.difficulty} />
           </div>
         </div>
       </Link>
