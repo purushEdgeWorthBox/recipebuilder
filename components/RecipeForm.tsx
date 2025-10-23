@@ -31,6 +31,7 @@ const newRecipe: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'> = {
     ingredients: [],
     steps: [{...defaultStep, stepNumber: 1}],
     notes: '',
+    status: 'draft',
     tags: [],
 };
 
@@ -368,7 +369,7 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
                                 <label className="block text-sm font-medium text-gray-700">Unit</label>
                                 <CustomSelect 
                                   options={INGREDIENT_UNITS} 
-                                  value={step.unit} 
+                                  value={step.unit!} 
                                   onChange={(value) => handleStepSelectChange(index, 'unit', value)} 
                                   placeholder="Select..." 
                                 />
