@@ -2,17 +2,19 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { PlusCircle, Search, ListFilter, ChefHat, Salad } from 'lucide-react';
-import { getRecipes, deleteRecipe } from '../../lib/recipes';
+import { Search, ListFilter, ChefHat, Salad, ChevronUp, ChevronDown } from 'lucide-react';
+import { getRecipes } from '../../lib/recipes';
 import { Recipe, RecipeStatus, RecipeDifficulty } from '../../lib/types';
-import RecipeCard from '../../components/RecipeCard';
 import CustomSelect from '../../components/CustomSelect';
+
+type SortableKeys = 'difficulty' | 'status';
 
 export default function RecipesPage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<{ difficulty: RecipeDifficulty | 'all', status: RecipeStatus | 'all', cuisineType: string }>({ difficulty: 'all', status: 'all', cuisineType: 'all' });
+  const [sortConfig, setSortConfig] = useState<{ key: SortableKeys; direction: 'ascending' | 'descending' } | null>(null);
 
   useEffect(() => {
     const fetchRecipes = async () => {
@@ -36,8 +38,8 @@ export default function RecipesPage() {
     setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
-  const filteredRecipes = useMemo(() => {
-    return recipes.filter(recipe => {
+  const sortedAndFilteredRecipes = useMemo(() => {
+    let filtered = recipes.filter(recipe => {
       const searchMatch = searchTerm.trim() === '' ||
         recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         recipe.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -48,23 +50,60 @@ export default function RecipesPage() {
 
       return searchMatch && difficultyMatch && statusMatch && cuisineMatch;
     });
-  }, [recipes, searchTerm, filters]);
+
+    if (sortConfig !== null) {
+      const difficultyOrder: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
+      const statusOrder: RecipeStatus[] = ['draft', 'bot validated', 'taste tested', 'approved'];
+
+      filtered.sort((a, b) => {
+        let aValue: any;
+        let bValue: any;
+
+        if (sortConfig.key === 'difficulty') {
+          aValue = difficultyOrder.indexOf(a.difficulty);
+          bValue = difficultyOrder.indexOf(b.difficulty);
+        } else if (sortConfig.key === 'status') {
+          aValue = statusOrder.indexOf(a.status);
+          bValue = statusOrder.indexOf(b.status);
+        } else {
+          aValue = a[sortConfig.key];
+          bValue = b[sortConfig.key];
+        }
+
+        if (aValue < bValue) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+
+    return filtered;
+  }, [recipes, searchTerm, filters, sortConfig]);
+
+  const requestSort = (key: SortableKeys) => {
+    let direction: 'ascending' | 'descending' = 'ascending';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIcon = (key: SortableKeys) => {
+    if (!sortConfig || sortConfig.key !== key) {
+      return null;
+    }
+    if (sortConfig.direction === 'ascending') {
+      return <ChevronUp className="w-4 h-4 inline-block ml-1" />;
+    }
+    return <ChevronDown className="w-4 h-4 inline-block ml-1" />;
+  };
 
   const difficulties: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
   const statuses: RecipeStatus[] = ['draft', 'bot validated', 'taste tested', 'approved'];
   const cuisines = useMemo(() => Array.from(new Set(recipes.map(r => r.cuisineType))), [recipes]);
-
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this recipe?')) {
-      try {
-        await deleteRecipe(id);
-        const updatedRecipes = recipes.filter(r => r.id !== id);
-        setRecipes(updatedRecipes);
-      } catch (error) {
-        console.error("Failed to delete recipe:", error);
-      }
-    }
-  };
 
   if (loading) {
     return <div className="flex justify-center items-center h-screen"><p>Loading recipes...</p></div>;
@@ -75,12 +114,6 @@ export default function RecipesPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-5xl font-extrabold text-gray-900">Your Recipes</h1>
-          {/* <Link href="/recipes/new" >
-          <button className="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-transform transform hover:scale-105">
-           <PlusCircle className="-ml-1 mr-3 h-6 w-6" />
-           New Recipe
-           </button>
-          </Link> */}
         </div>
 
         <div className="mb-12">
@@ -130,11 +163,44 @@ export default function RecipesPage() {
             </div>
         </div>
 
-        {filteredRecipes.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredRecipes.map(recipe => (
-              <RecipeCard key={recipe.id} recipe={recipe} />
-            ))}
+        {sortedAndFilteredRecipes.length > 0 ? (
+          <div className="overflow-x-auto shadow-lg rounded-lg">
+            <table className="min-w-full bg-white">
+              <thead className="bg-green-800 text-white">
+                <tr>
+                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Name</th>
+                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Description</th>
+                  <th onClick={() => requestSort('difficulty')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
+                    <div className="flex items-center">
+                        Difficulty
+                        {getSortIcon('difficulty')}
+                    </div>
+                  </th>
+                  <th onClick={() => requestSort('status')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
+                    <div className="flex items-center">
+                        Status
+                        {getSortIcon('status')}
+                    </div>
+                  </th>
+                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Cuisine</th>
+                </tr>
+              </thead>
+              <tbody className="text-gray-700">
+                {sortedAndFilteredRecipes.map(recipe => (
+                  <tr key={recipe.id} className="border-b border-gray-200 hover:bg-gray-100">
+                    <td className="py-3 px-4">
+                      <Link href={`/recipes/${recipe.id}`} className="text-green-600 hover:text-green-800 font-semibold">
+                        {recipe.title}
+                      </Link>
+                    </td>
+                    <td className="py-3 px-4">{recipe.description}</td>
+                    <td className="py-3 px-4">{recipe.difficulty}</td>
+                    <td className="py-3 px-4">{recipe.status}</td>
+                    <td className="py-3 px-4">{recipe.cuisineType}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : (
           <div className="text-center py-20">

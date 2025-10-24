@@ -2,17 +2,18 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import {  PlusCircle } from 'lucide-react';
+import { ChevronUp, ChevronDown } from 'lucide-react';
 import { ingredients as allIngredients } from '../../lib/ingredients';
-import IngredientCard from '../../components/IngredientCard';
 import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
-import { Ingredient } from '../../lib/types';
-import CustomSelect from '../../components/CustomSelect';
+import { Ingredient, IngredientStatus } from '../../lib/types';
+
+type SortableKeys = 'status' | 'shelfLifeInHours';
 
 export default function IngredientsPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<{ status: string; storageLocation: string; tags: string }>({ status: '', storageLocation: '', tags: '' });
+  const [filters, setFilters] = useState<{ status: string; storageLocation: string; }>({ status: '', storageLocation: '' });
+  const [sortConfig, setSortConfig] = useState<{ key: SortableKeys; direction: 'ascending' | 'descending' } | null>(null);
 
   useEffect(() => {
     setIngredients(allIngredients);
@@ -26,23 +27,65 @@ export default function IngredientsPage() {
     setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
-  const filteredIngredients = useMemo(() => {
-    return ingredients.filter(ingredient => {
+  const sortedAndFilteredIngredients = useMemo(() => {
+    let filtered = ingredients.filter(ingredient => {
       const searchMatch = searchTerm.trim() === '' ||
         ingredient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (ingredient.description && ingredient.description.toLowerCase().includes(searchTerm.toLowerCase()));
 
       const statusMatch = !filters.status || ingredient.status === filters.status;
       const storageLocationMatch = !filters.storageLocation || ingredient.storageLocation === filters.storageLocation;
-      const tagsMatch = !filters.tags || (ingredient.tags && ingredient.tags.includes(filters.tags));
 
-      return searchMatch && statusMatch && storageLocationMatch && tagsMatch;
+      return searchMatch && statusMatch && storageLocationMatch;
     });
-  }, [ingredients, searchTerm, filters]);
+
+    if (sortConfig !== null) {
+      const statusOrder: IngredientStatus[] = ["draft", "quality_checked", "approved", "inactive"];
+      filtered.sort((a, b) => {
+        let aValue: any;
+        let bValue: any;
+
+        if (sortConfig.key === 'status') {
+          aValue = statusOrder.indexOf(a.status);
+          bValue = statusOrder.indexOf(b.status);
+        } else { // shelfLifeInHours
+          aValue = a[sortConfig.key];
+          bValue = b[sortConfig.key];
+        }
+
+        if (aValue < bValue) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+
+    return filtered;
+  }, [ingredients, searchTerm, filters, sortConfig]);
+
+  const requestSort = (key: SortableKeys) => {
+    let direction: 'ascending' | 'descending' = 'ascending';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const getSortIcon = (key: SortableKeys) => {
+    if (!sortConfig || sortConfig.key !== key) {
+      return null;
+    }
+    if (sortConfig.direction === 'ascending') {
+      return <ChevronUp className="w-4 h-4 inline-block ml-1" />;
+    }
+    return <ChevronDown className="w-4 h-4 inline-block ml-1" />;
+  };
 
   const statuses = useMemo(() => Array.from(new Set(ingredients.map(i => i.status))), [ingredients]);
   const storageLocations = useMemo(() => Array.from(new Set(ingredients.map(i => i.storageLocation))), [ingredients]);
-  const allTags = useMemo(() => Array.from(new Set(ingredients.flatMap(i => i.tags || []))), [ingredients]);
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -52,12 +95,6 @@ export default function IngredientsPage() {
             <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Ingredients</h1>
             <p className="mt-2 text-xl text-gray-500">Manage your ingredients here.</p>
           </div>
-          {/* <Link href="/ingredients/new">
-            <button className="cursor-pointer inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-transform transform hover:scale-105">
-              <PlusCircle className="-ml-1 mr-3 h-6 w-6" />
-              Add Ingredient
-            </button>
-          </Link> */}
         </div>
 
         <IngredientSearchAndFilter
@@ -65,15 +102,45 @@ export default function IngredientsPage() {
           onFilterChange={handleFilterChange}
           statuses={statuses}
           storageLocations={storageLocations}
-          tags={allTags}
           filters={filters}
         />
 
-        {filteredIngredients.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
-            {filteredIngredients.map((ingredient) => (
-              <IngredientCard key={ingredient.id} ingredient={ingredient} />
-            ))}
+        {sortedAndFilteredIngredients.length > 0 ? (
+          <div className="overflow-x-auto shadow-lg rounded-lg mt-8">
+            <table className="min-w-full bg-white">
+              <thead className="bg-green-800 text-white">
+                <tr>
+                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Name</th>
+                  <th onClick={() => requestSort('status')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
+                    <div className="flex items-center">
+                        Status
+                        {getSortIcon('status')}
+                    </div>
+                  </th>
+                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Storage Location</th>
+                  <th onClick={() => requestSort('shelfLifeInHours')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
+                    <div className="flex items-center">
+                        Shelf Life (hours)
+                        {getSortIcon('shelfLifeInHours')}
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="text-gray-700">
+                {sortedAndFilteredIngredients.map(ingredient => (
+                  <tr key={ingredient.id} className="border-b border-gray-200 hover:bg-gray-100">
+                    <td className="py-3 px-4">
+                      <Link href={`/ingredients/${ingredient.id}`} className="text-green-600 hover:text-green-800 font-semibold">
+                        {ingredient.name}
+                      </Link>
+                    </td>
+                    <td className="py-3 px-4">{ingredient.status}</td>
+                    <td className="py-3 px-4">{ingredient.storageLocation}</td>
+                    <td className="py-3 px-4">{ingredient.shelfLifeInHours}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         ) : (
           <div className="text-center py-16">
