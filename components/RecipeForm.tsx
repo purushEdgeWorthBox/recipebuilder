@@ -2,7 +2,7 @@
 
 import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { Recipe, RecipeIngredient, Step, Unit, Subsystem, Ingredient } from '../lib/types';
-import { ingredients as allIngredients, addIngredient as addNewIngredient } from '../lib/ingredients';
+import { getIngredients, addIngredient as addNewIngredient } from '../lib/ingredients';
 import Modal from './Modal';
 import IngredientForm from './IngredientForm';
 import CustomSelect from './CustomSelect';
@@ -45,10 +45,11 @@ const STEPS = [
 export default function RecipeForm({ onSave, initialData, onDelete }: RecipeFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [recipe, setRecipe] = useState<Omit<Recipe, 'id' | 'createdAt' | 'updatedAt'>>(initialData ? { ...initialData } : { ...newRecipe });
-  const [approvedIngredients, setApprovedIngredients] = useState<any[]>([]);
+  const [approvedIngredients, setApprovedIngredients] = useState<Ingredient[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filteredIngredients, setFilteredIngredients] = useState<any[]>([]);
+  const [filteredIngredients, setFilteredIngredients] = useState<Ingredient[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (initialData) {
@@ -61,8 +62,20 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
   }, [initialData]);
 
   useEffect(() => {
-    const approved = allIngredients.filter(i => i.status === 'approved');
-    setApprovedIngredients(approved);
+    const fetchIngredients = async () => {
+      try {
+        setLoading(true);
+        const allIngredients = await getIngredients();
+        const approved = allIngredients.filter(i => i.status === 'approved');
+        setApprovedIngredients(approved);
+      } catch (error) {
+        console.error('Error fetching ingredients:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchIngredients();
   }, []);
 
   useEffect(() => {
@@ -94,7 +107,7 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
     setRecipe({ ...recipe, ingredients: values });
   };
 
-  const addIngredient = (ingredient: any) => {
+  const addIngredient = (ingredient: Ingredient) => {
     if (recipe.ingredients.some(i => i.ingredientId === ingredient.id)) {
       alert('Ingredient already added.');
       return;
@@ -148,6 +161,10 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
   const handleNewIngredientSave = async (ingredientData: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>) => {
     const newIngredient = await addNewIngredient(ingredientData);
     addIngredient(newIngredient);
+    // Refresh the ingredients list
+    const allIngredients = await getIngredients();
+    const approved = allIngredients.filter(i => i.status === 'approved');
+    setApprovedIngredients(approved);
     setIsModalOpen(false);
   };
 

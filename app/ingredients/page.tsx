@@ -1,23 +1,56 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronUp, ChevronDown } from 'lucide-react';
-import { ingredients as allIngredients } from '../../lib/ingredients';
+import { getIngredients } from '../../lib/ingredients';
 import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
 import { Ingredient, IngredientStatus } from '../../lib/types';
 
 type SortableKeys = 'status' | 'shelfLifeInHours';
 
+const getStatusColor = (status: IngredientStatus) => {
+  switch (status) {
+    case 'draft':
+      return 'bg-yellow-100';
+    case 'quality_checked':
+      return 'bg-blue-100';
+    case 'approved':
+      return 'bg-green-100';
+    case 'inactive':
+      return 'bg-gray-100';
+    default:
+      return '';
+  }
+};
+
 export default function IngredientsPage() {
+  const router = useRouter();
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<{ status: string; storageLocation: string; }>({ status: '', storageLocation: '' });
   const [sortConfig, setSortConfig] = useState<{ key: SortableKeys; direction: 'ascending' | 'descending' } | null>(null);
 
   useEffect(() => {
-    setIngredients(allIngredients);
+    const fetchIngredients = async () => {
+      try {
+        setLoading(true);
+        const allIngredients = await getIngredients();
+        setIngredients(allIngredients);
+      } catch (error) {
+        console.error('Error fetching ingredients:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchIngredients();
   }, []);
+
+  const handleRowClick = (id: string) => {
+    router.push(`/ingredients/${id}`);
+  };
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
@@ -87,6 +120,18 @@ export default function IngredientsPage() {
   const statuses = useMemo(() => Array.from(new Set(ingredients.map(i => i.status))), [ingredients]);
   const storageLocations = useMemo(() => Array.from(new Set(ingredients.map(i => i.storageLocation))), [ingredients]);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-center items-center h-64">
+            <p className="text-xl text-gray-500">Loading ingredients...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
@@ -128,12 +173,12 @@ export default function IngredientsPage() {
               </thead>
               <tbody className="text-gray-700">
                 {sortedAndFilteredIngredients.map(ingredient => (
-                  <tr key={ingredient.id} className="border-b border-gray-200 hover:bg-gray-100">
-                    <td className="py-3 px-4">
-                      <Link href={`/ingredients/${ingredient.id}`} className="text-green-600 hover:text-green-800 font-semibold">
-                        {ingredient.name}
-                      </Link>
-                    </td>
+                  <tr 
+                    key={ingredient.id} 
+                    className={`border-b border-gray-200 hover:bg-gray-200 cursor-pointer ${getStatusColor(ingredient.status)}`}
+                    onClick={() => handleRowClick(ingredient.id)}
+                  >
+                    <td className="py-3 px-4 font-semibold">{ingredient.name}</td>
                     <td className="py-3 px-4">{ingredient.status}</td>
                     <td className="py-3 px-4">{ingredient.storageLocation}</td>
                     <td className="py-3 px-4">{ingredient.shelfLifeInHours}</td>

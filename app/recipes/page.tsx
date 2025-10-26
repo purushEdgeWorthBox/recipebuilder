@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Search, ListFilter, ChefHat, Salad, ChevronUp, ChevronDown } from 'lucide-react';
 import { getRecipes } from '../../lib/recipes';
 import { Recipe, RecipeStatus, RecipeDifficulty } from '../../lib/types';
@@ -9,7 +9,23 @@ import CustomSelect from '../../components/CustomSelect';
 
 type SortableKeys = 'difficulty' | 'status';
 
+const getStatusColor = (status: RecipeStatus) => {
+  switch (status) {
+    case 'draft':
+      return 'bg-yellow-100';
+    case 'bot validated':
+      return 'bg-blue-100';
+    case 'taste tested':
+      return 'bg-purple-100';
+    case 'approved':
+      return 'bg-green-100';
+    default:
+      return '';
+  }
+};
+
 export default function RecipesPage() {
+  const router = useRouter();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,6 +45,10 @@ export default function RecipesPage() {
     };
     fetchRecipes();
   }, []);
+
+  const handleRowClick = (id: string) => {
+    router.push(`/recipes/${id}`);
+  };
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
@@ -187,12 +207,12 @@ export default function RecipesPage() {
               </thead>
               <tbody className="text-gray-700">
                 {sortedAndFilteredRecipes.map(recipe => (
-                  <tr key={recipe.id} className="border-b border-gray-200 hover:bg-gray-100">
-                    <td className="py-3 px-4">
-                      <Link href={`/recipes/${recipe.id}`} className="text-green-600 hover:text-green-800 font-semibold">
-                        {recipe.title}
-                      </Link>
-                    </td>
+                  <tr 
+                    key={recipe.id} 
+                    className={`border-b border-gray-200 hover:bg-gray-200 cursor-pointer ${getStatusColor(recipe.status)}`}
+                    onClick={() => handleRowClick(recipe.id)}
+                  >
+                    <td className="py-3 px-4 font-semibold">{recipe.title}</td>
                     <td className="py-3 px-4">{recipe.description}</td>
                     <td className="py-3 px-4">{recipe.difficulty}</td>
                     <td className="py-3 px-4">{recipe.status}</td>
