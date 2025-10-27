@@ -1,60 +1,229 @@
-
 export type Concentration = "low" | "medium" | "high";
-export type StorageLocation = "refrigerator" | "toppings" | "peristaltic" | "ghee_dispenser" | "garnishing";
-export type Unit = "g" | "ml" | "pcs" | "tbsp" | "tsp" | "cup";
-export type IngredientStatus = "draft" | "quality_checked" | "approved" | "inactive";
-export type RecipeStatus = "draft" | "bot validated" | "taste tested" | "approved";
-export type Subsystem = "Refrigerator" | "Steamer" | "Stirrer" | "Ghee Dispenser" | "Toppings" | "Peristaltic" | "Blender" | "Garnishing" | "Cup Dispenser";
-
+export type StorageLocation =
+  | "refrigerator"
+  | "toppings"
+  | "peristaltic"
+  | "ghee_dispenser"
+  | "garnishing";
+ 
+export type Unit =
+  | "g"
+  | "ml"
+ 
+export type IngredientStatus =
+  | "draft"
+  | "quality_checked"
+  | "approved"
+  | "inactive"
+  | "out_of_stock"
+  | "deleted";
+ 
+export type FoodCategory =
+  | "Vegetable"
+  | "Fruit"
+  | "Grain"
+  | "Protein"
+  | "Dairy"
+  | "Fat/Oil"
+  | "Sweetener"
+  | "Spice/Herb"
+  | "Beverage"
+  | "Condiment"
+  | "Processed"
+  | "Additive"
+  | "Other";
+ 
+export type DietaryClassification =
+  | "vegan"
+  | "vegetarian"
+  | "non-vegetarian"
+  | "gluten-free"
+  | "lactose-free"
+  | "keto"
+  | "kosher"
+  | "none";
+ 
+export type Allergy =
+  | "milk"
+  | "egg"
+  | "fish"
+  | "shellfish"
+  | "tree_nuts"
+  | "peanuts"
+  | "wheat"
+  | "soy"
+  | "sesame"
+  | "none";
+ 
+export type Subsystem =
+  | "Refrigerator"
+  | "Steamer"
+  | "Stirrer"
+  | "Ghee Dispenser"
+  | "Toppings"
+  | "Peristaltic"
+  | "Blender"
+  | "Garnishing"
+  | "Gantry"
+  | "Heater";
+ 
+  export type PreferredContainerType =
+  | "canister"           // sealed cylindrical container for dry or powdered ingredients
+  | "plastic_container"  // general-purpose plastic box or tray for solids or semi-solids
+  | "milton"             // insulated container used to maintain temperature (hot/cold)
+  | "freezer_container"  // cold-stored container for frozen ingredients
+  | "bottle";            // used for liquid ingredients like milk, ghee, or syrups
+ 
+export interface PhysicalProperties {
+  density?: number; // g/ml
+  viscosity?: number; // mPa·s
+  meltingPoint?: number; // °C
+  boilingPoint?: number;
+  pH?: number;
+  particleSize?: string; // e.g. "fine", "coarse"
+  flowRate?: number; // ml/s (important for pumps)
+  color?: string;
+  aromaProfile?: string; // "sweet", "spicy", etc.
+}
+ 
+export interface NutritionalInfo {
+  calories: number;
+  protein: number;
+  fat: number;
+  carbohydrates: number;
+  fiber?: number;
+  sugar?: number;
+  sodium?: number;
+  vitamins?: Record<string, number>;
+  minerals?: Record<string, number>;
+}
+ 
+export interface EnvironmentalInfo {
+  carbonFootprint?: number; // kg CO2e/kg
+  waterUsage?: number; // L/kg
+  recyclable?: boolean;
+  biodegradable?: boolean;
+  packagingMaterial?: string;
+}
+ 
+export interface BotHandlingInfo {
+  compatibleSubsystems: Subsystem[];
+  idealDispenseRate?: number; // ml/s or g/s
+  minLoadQuantity?: number;
+  maxLoadQuantity?: number;
+  reloadFrequencyInHours?: number;
+  preferredContainerTypes?: PreferredContainerType[];
+  cleanCycleRequired?: boolean;
+}
+ 
+export interface AlternativeIngredient {
+  ingredientId: string; // references an existing ingredient by ID
+  quantityAdjustment: number; // positive or negative percentage (e.g., 1.2 = 20% more, 0.8 = 20% less)
+  notes?: string; // optional descriptive notes
+}
+ 
+ 
 export interface Ingredient {
-    id: string;
-    name: string;
-    description?: string;
-    concentration: Concentration;
-    storageLocation: StorageLocation;
-    shelfLifeInHours: number;
-    storageTemperature?: number;
-    unit: Unit;
-    status: IngredientStatus;
-    tags?: string[];
-    createdAt: string;
-    updatedAt: string;
-}
-
-export interface RecipeIngredient {
-    ingredientId: string;
-    name: string;
-    quantity: number;
-    unit: Unit;
-}
-
-export interface Step {
-    stepNumber: number;
-    instruction: string;
-    subsystem?: Subsystem;
-    duration: number;
-    temperature?: number;
-    quantity?: number;
-    unit?: Unit;
-    notes?: string;
+  id: string;
+  name: string;
+  description?: string;
+ 
+  // Classification
+  category: FoodCategory;
+  dietaryClassification: DietaryClassification[];
+  allergies?: Allergy[];
+ 
+  // Physical & Chemical
+  physicalProperties?: PhysicalProperties;
+ 
+  // Nutritional & Source
+  nutritionalInfo?: NutritionalInfo;
+  environmentalInfo?: EnvironmentalInfo;
+ 
+  // Storage & Handling
+  concentration: Concentration;
+  storageLocation: StorageLocation;
+  storageTemperature?: number;
+  shelfLifeInHours: number;
+ 
+  // Bot / Automation
+  botHandlingInfo?: BotHandlingInfo;
+ 
+  // Metadata
+  tags?: string[];
+  imageUrl?: string;
+  notes?: string;
+  status: IngredientStatus;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type RecipeDifficulty = "Easy" | "Medium" | "Hard";
-
+export type RecipeStatus =
+  | "draft"
+  | "bot_validated"
+  | "taste_tested"
+  | "approved"
+  | "archived"
+  | "deleted";
+ 
+export interface RecipeIngredient {
+  ingredientId: string;
+  name: string;
+  quantity: number;
+  unit: Unit;
+  subsystem?: Subsystem; // where it will be dispensed from
+  preheatRequired?: boolean;
+  alternative?: AlternativeIngredient;
+  mixSpeed?: number; // for stirrers
+}
+ 
+export interface Step {
+  stepNumber: number;
+  instruction: string;
+  subsystem?: Subsystem;
+  duration: number; // in seconds or minutes
+  temperature?: number;
+  quantity?: number;
+  unit?: Unit;
+  notes?: string;
+}
+ 
+export interface RecipeAnalytics {
+  totalCalories: number;
+  totalPrepTime: number;
+  totalCookTime: number;
+  avgCookingTemp?: number;
+  estimatedEnergyUsage?: number; // watt-hours
+}
+ 
 export interface Recipe {
-    id: string;
-    title: string;
-    description: string;
-    cuisineType: string;
-    difficulty: RecipeDifficulty;
-    prepTime: number;
-    cookTime: number;
-    servings: number;
-    ingredients: RecipeIngredient[];
-    steps: Step[];
-    status: RecipeStatus;
-    notes?: string;
-    tags?: string[];
-    createdAt: string;
-    updatedAt: string;
+  id: string;
+  title: string;
+  description: string;
+  cuisineType: string;
+  difficulty: RecipeDifficulty;
+  servings: number;
+ 
+  ingredients: RecipeIngredient[];
+  steps: Step[];
+ 
+  prepTime: number;
+  cookTime: number;
+  totalTime?: number;
+ 
+  // Human-oriented data
+  nutritionPerServing?: NutritionalInfo;
+  tags?: string[];
+  notes?: string;
+ 
+  // Analytics
+  analytics?: RecipeAnalytics;
+ 
+  // Management
+  status: RecipeStatus;
+  createdBy?: string;
+  approvedBy?: string;
+  createdAt: string;
+  updatedAt: string;
 }

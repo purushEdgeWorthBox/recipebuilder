@@ -12,15 +12,15 @@ type SortableKeys = 'difficulty' | 'status';
 const getStatusColor = (status: RecipeStatus) => {
   switch (status) {
     case 'draft':
-      return 'bg-yellow-100';
+      return 'bg-yellow-100 hover:bg-yellow-200';
     case 'bot validated':
-      return 'bg-blue-100';
+      return 'bg-blue-100 hover:bg-blue-200';
     case 'taste tested':
-      return 'bg-purple-100';
+      return 'bg-purple-100 hover:bg-purple-200';
     case 'approved':
-      return 'bg-green-100';
+      return 'bg-green-100 hover:bg-green-200';
     default:
-      return '';
+      return 'hover:bg-gray-100';
   }
 };
 
@@ -209,7 +209,7 @@ export default function RecipesPage() {
                 {sortedAndFilteredRecipes.map(recipe => (
                   <tr 
                     key={recipe.id} 
-                    className={`border-b border-gray-200 hover:bg-gray-200 cursor-pointer ${getStatusColor(recipe.status)}`}
+                    className={`border-b border-gray-200 cursor-pointer ${getStatusColor(recipe.status)}`}
                     onClick={() => handleRowClick(recipe.id)}
                   >
                     <td className="py-3 px-4 font-semibold">{recipe.title}</td>

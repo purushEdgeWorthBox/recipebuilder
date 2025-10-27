@@ -12,15 +12,15 @@ type SortableKeys = 'status' | 'shelfLifeInHours';
 const getStatusColor = (status: IngredientStatus) => {
   switch (status) {
     case 'draft':
-      return 'bg-yellow-100';
+      return 'bg-yellow-100 hover:bg-yellow-200';
     case 'quality_checked':
-      return 'bg-blue-100';
+      return 'bg-blue-100 hover:bg-blue-200';
     case 'approved':
-      return 'bg-green-100';
+      return 'bg-green-100 hover:bg-green-200';
     case 'inactive':
-      return 'bg-gray-100';
+      return 'bg-gray-100 hover:bg-gray-200';
     default:
-      return '';
+      return 'hover:bg-gray-100';
   }
 };
 
@@ -175,7 +175,7 @@ export default function IngredientsPage() {
                 {sortedAndFilteredIngredients.map(ingredient => (
                   <tr 
                     key={ingredient.id} 
-                    className={`border-b border-gray-200 hover:bg-gray-200 cursor-pointer ${getStatusColor(ingredient.status)}`}
+                    className={`border-b border-gray-200 cursor-pointer ${getStatusColor(ingredient.status)}`}
                     onClick={() => handleRowClick(ingredient.id)}
                   >
                     <td className="py-3 px-4 font-semibold">{ingredient.name}</td>
