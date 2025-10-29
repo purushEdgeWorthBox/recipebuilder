@@ -13,6 +13,7 @@ import { Download, LogIn, Upload, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { Button } from '@headlessui/react';
 import { useToastUI } from '@/components/ui/toast';
+import { generateIngredientsExcel } from '../../lib/utils/excelUtils';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -30,29 +31,25 @@ export default function IngredientsPage() {
 
   const handleDownloadTemplate = async () => {
     try {
-      // Create a new workbook
-      const wb = XLSX.utils.book_new();
+      // Generate the Excel file
+      const blob = await generateIngredientsExcel();
 
-      // Define the headers for the Excel file
-      const headers = [
-        'name', 'description', 'status', 'storageLocation',
-        'shelfLifeInHours', 'foodCategory', 'unit', 'pricePerUnit'
-      ];
+      // Create a download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ingredients-template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
 
-      // Create a worksheet with headers
-      const ws = XLSX.utils.json_to_sheet([{}], { header: headers });
-
-      // Add the worksheet to the workbook
-      XLSX.utils.book_append_sheet(wb, ws, 'Ingredients');
-
-      // Generate Excel file
-      XLSX.writeFile(wb, 'ingredients-template.xlsx');
+      toast.success('Template downloaded successfully!');
     } catch (error) {
-      console.error('Error generating template:', error);
-      toast.error('Failed to generate template. Please try again.');
+      console.error('Error downloading template:', error);
+      toast.error('Failed to download template. Please try again.');
     }
   };
-
   const handleUpload = async () => {
     if (!selectedFile) return;
 

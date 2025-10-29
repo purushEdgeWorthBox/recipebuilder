@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 import { Ingredient } from '../types';
 
-export const generateIngredientsExcel = async () => {
+export const generateIngredientsExcel = async (): Promise<Blob> => {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Ingredients Template');
 
@@ -112,7 +112,7 @@ export const generateIngredientsExcel = async () => {
 
     // Return Excel buffer
     const buffer = await workbook.xlsx.writeBuffer();
-    return buffer;
+    return new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 };
 
 // ✅ Helper to trigger file download in browser
