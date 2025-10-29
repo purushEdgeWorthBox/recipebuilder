@@ -98,7 +98,7 @@ export default function IngredientSearch({ onSelect }: IngredientSearchProps) {
         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500"
       />
       {showSuggestions && (
-        <ul className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+        <ul className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto scrollbar-none">
           {suggestions.map(ingredient => (
             <li key={ingredient.id} >
                 <button

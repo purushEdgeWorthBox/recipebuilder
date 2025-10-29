@@ -19,7 +19,7 @@ export default function Modal({ isOpen, onClose, children, title }: ModalProps) 
             <h2 className="text-2xl font-bold">{title}</h2>
             <button onClick={onClose} className="text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
         </div>
-        <div className="p-2 overflow-y-auto">
+        <div className="p-2 overflow-y-auto scrollbar-none">
             {children}
         </div>
       </div>

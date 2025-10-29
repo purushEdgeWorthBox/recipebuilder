@@ -49,21 +49,24 @@ export default function RecipesPage() {
     setSearchTerm(term);
   };
 
-  const handleFilterChange = (filterName: keyof typeof filters, value: string) => {
-    if (filterName === 'difficulty') {
-        setFilters(prev => ({ ...prev, difficulty: value as RecipeDifficulty | 'all' }));
-    } else if (filterName === 'status') {
-        setFilters(prev => ({ ...prev, status: value as RecipeStatus | 'all'}));
-    } else {
-        setFilters(prev => ({ ...prev, [filterName]: value }));
-    }
-  };
+  // const handleFilterChange = (filterName: keyof typeof filters, value: string) => {
+  //   if (filterName === 'difficulty') {
+  //     setFilters(prev => ({ ...prev, difficulty: value as RecipeDifficulty | 'all' }));
+  //   } else if (filterName === 'status') {
+  //     setFilters(prev => ({ ...prev, status: value as RecipeStatus | 'all' }));
+  //   } else {
+  //     setFilters(prev => ({ ...prev, [filterName]: value }));
+  //   }
+  // };
 
   const filteredRecipes = useMemo(() => {
     return recipes.filter(recipe => {
       const searchMatch = searchTerm.trim() === '' ||
         recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        recipe.description.toLowerCase().includes(searchTerm.toLowerCase());
+        recipe.description.toLowerCase().includes(searchTerm.toLowerCase())||
+        recipe.cuisineType.toLowerCase().includes(searchTerm.toLowerCase())||
+        recipe.difficulty.toLowerCase().includes(searchTerm.toLowerCase())||
+        recipe.status.toLowerCase().includes(searchTerm.toLowerCase());
 
       const difficultyMatch = filters.difficulty === 'all' || recipe.difficulty === filters.difficulty;
       const statusMatch = filters.status === 'all' || recipe.status === filters.status;
@@ -81,40 +84,40 @@ export default function RecipesPage() {
   const statusOrder: RecipeStatus[] = ['draft', 'bot_validated', 'taste_tested', 'approved'];
 
   const [columnDefs] = useState<ColDef<Recipe>[]>([
-      { headerName: 'Name', field: 'title', sortable: true, filter: true, flex: 2 },
-      { headerName: 'Description', field: 'description', sortable: true, filter: true, flex: 3 },
-      {
-        headerName: 'Difficulty',
-        field: 'difficulty',
-        sortable: true,
-        filter: true,
-        flex: 1,
-        comparator: (valueA: RecipeDifficulty, valueB: RecipeDifficulty) => {
-          const aIndex = difficultyOrder.indexOf(valueA);
-          const bIndex = difficultyOrder.indexOf(valueB);
-          return aIndex - bIndex;
-        }
+    { headerName: 'Name', field: 'title', sortable: true, filter: true, flex: 2 },
+    { headerName: 'Description', field: 'description', sortable: true, filter: true, flex: 3 },
+    {
+      headerName: 'Difficulty',
+      field: 'difficulty',
+      sortable: true,
+      filter: true,
+      flex: 1,
+      comparator: (valueA: RecipeDifficulty, valueB: RecipeDifficulty) => {
+        const aIndex = difficultyOrder.indexOf(valueA);
+        const bIndex = difficultyOrder.indexOf(valueB);
+        return aIndex - bIndex;
+      }
+    },
+    {
+      headerName: 'Status',
+      field: 'status',
+      sortable: true,
+      filter: true,
+      flex: 1,
+      comparator: (valueA: RecipeStatus, valueB: RecipeStatus) => {
+        const aIndex = statusOrder.indexOf(valueA);
+        const bIndex = statusOrder.indexOf(valueB);
+        return aIndex - bIndex;
       },
-      {
-        headerName: 'Status',
-        field: 'status',
-        sortable: true,
-        filter: true,
-        flex: 1,
-        comparator: (valueA: RecipeStatus, valueB: RecipeStatus) => {
-          const aIndex = statusOrder.indexOf(valueA);
-          const bIndex = statusOrder.indexOf(valueB);
-          return aIndex - bIndex;
-        },
-        cellClassRules: {
-          'text-yellow-600 font-semibold': params => params.value === 'draft',
-          'text-blue-600 font-semibold': params => params.value === 'bot_validated',
-          'text-purple-600 font-semibold': params => params.value === 'taste_tested',
-          'text-green-600 font-semibold': params => params.value === 'approved',
-        }
-      },
-      { headerName: 'Cuisine', field: 'cuisineType', sortable: true, filter: true, flex: 1 }
-    ]);
+      cellClassRules: {
+        'text-yellow-600 font-semibold': params => params.value === 'draft',
+        'text-blue-600 font-semibold': params => params.value === 'bot_validated',
+        'text-purple-600 font-semibold': params => params.value === 'taste_tested',
+        'text-green-600 font-semibold': params => params.value === 'approved',
+      }
+    },
+    { headerName: 'Cuisine', field: 'cuisineType', sortable: true, filter: true, flex: 1 }
+  ]);
 
 
   if (loading || authLoading) {
@@ -127,7 +130,7 @@ export default function RecipesPage() {
         <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Access Restricted</h2>
           <p className="text-gray-600 mb-6">You need to be logged in to manage your recipes. Please log in to continue.</p>
-          <button 
+          <button
             onClick={() => router.push('/auth/login')}
             className="w-full flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105"
           >
@@ -144,22 +147,22 @@ export default function RecipesPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-5xl font-extrabold text-gray-900">Your Recipes</h1>
+          <div className="md:col-span-1">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search recipes..."
+                onChange={(e) => handleSearch(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md"
+              />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            </div>
+          </div>
         </div>
 
         <div className="mb-12">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div className="md:col-span-1">
-                    <div className="relative">
-                    <input
-                        type="text"
-                        placeholder="Search recipes..."
-                        onChange={(e) => handleSearch(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md"
-                    />
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    </div>
-                </div>
-                <div className="md:col-span-3 flex items-center justify-end space-x-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            {/* <div className="md:col-span-3 flex items-center justify-end space-x-4">
                     <div className="relative">
                         <CustomSelect
                             options={[{ value: 'all', label: 'All Difficulties' }, ...difficulties.map(d => ({ value: d, label: d }))]} 
@@ -189,15 +192,15 @@ export default function RecipesPage() {
                         />
                         <Salad className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                     </div>
-                </div>
-            </div>
+                </div> */}
+          </div>
         </div>
 
         {filteredRecipes.length > 0 ? (
-          <div 
-            className="ag-theme-quartz shadow-lg rounded-lg overflow-hidden" 
+          <div
+            className="ag-theme-quartz rounded-lg overflow-hidden"
             style={{
-              height: 600, 
+              height: '100%',
               width: '100%',
               '--ag-header-background-color': '#166534',
               '--ag-header-foreground-color': 'white',
@@ -208,16 +211,16 @@ export default function RecipesPage() {
             } as React.CSSProperties}
           >
             <AgGridReact<Recipe>
-                rowData={filteredRecipes}
-                columnDefs={columnDefs}
-                onRowClicked={handleRowClick}
-                domLayout='autoHeight'
-                rowClass="cursor-pointer"
-                defaultColDef={{
-                    resizable: true,
-                }}
+              rowData={filteredRecipes}
+              columnDefs={columnDefs}
+              onRowClicked={handleRowClick}
+              domLayout='autoHeight'
+              rowClass="cursor-pointer"
+              defaultColDef={{
+                resizable: true,
+              }}
             />
-        </div>
+          </div>
         ) : (
           <div className="text-center py-20">
             <p className="text-lg text-gray-500">No recipes found. Try adjusting your filters.</p>

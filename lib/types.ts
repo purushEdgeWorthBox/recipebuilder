@@ -133,7 +133,33 @@ export interface Ingredient {
   category: FoodCategory;
   dietaryClassification: DietaryClassification[];
   allergies?: Allergy[];
- 
+  type: 'combo' | 'solo';
+  item_type?: 'powder' | 'liquid' | 'solid' | 'semi-solid';
+  subcategory?: string;
+  flavor?: string;
+  color?: string;
+  aroma?: string;
+  pH_level?: number;
+  preservatives?: boolean;
+  preservation_method?: string;
+  expiry_date?: Date | string;
+  allergens?: string;
+  hazard_classification?: string;
+  safety_data_sheet_url?: string;
+  storage_instructions?: string;
+  storage_temperature?: string;
+  shelf_life?: number;
+  unit?: Unit;
+  min_usage?: number;
+  max_usage?: number;
+  combined_ingredients?: string[];
+  alternative_ingredients?: AlternativeIngredient[];
+  shelf_life_days?: number;
+  // Inventory & Cost
+  storage_location: string;
+  cost_per_unit?: number;
+  currency?: string;
+
   // Physical & Chemical
   physicalProperties?: PhysicalProperties;
  
@@ -142,11 +168,11 @@ export interface Ingredient {
   environmentalInfo?: EnvironmentalInfo;
  
   // Storage & Handling
-  concentration: Concentration;
+  concentration?: Concentration;
+  viscosity?: number;
   storageLocation: StorageLocation;
   storageTemperature?: number;
   shelfLifeInHours: number;
-  unit?: Unit;
  
   // Bot / Automation
   botHandlingInfo?: BotHandlingInfo;
