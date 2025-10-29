@@ -13,6 +13,7 @@ import * as XLSX from 'xlsx';
 import { Button } from '@headlessui/react';
 import { useToastUI } from '@/components/ui/toast';
 import SearchAndActions from '@/components/SearchAndActions';
+import { generateIngredientsExcel } from '../../lib/utils/excelUtils';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -54,12 +55,25 @@ export default function IngredientsPage() {
       const ws = XLSX.utils.json_to_sheet([{}], { header: headers });
       XLSX.utils.book_append_sheet(wb, ws, 'Ingredients');
       XLSX.writeFile(wb, 'ingredients-template.xlsx');
+      // Generate the Excel file
+      const blob = await generateIngredientsExcel();
+
+      // Create a download link
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ingredients-template.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+
+      toast.success('Template downloaded successfully!');
     } catch (error) {
-      console.error('Error generating template:', error);
-      toast.error('Failed to generate template. Please try again.');
+      console.error('Error downloading template:', error);
+      toast.error('Failed to download template. Please try again.');
     }
   };
-
   const handleUpload = async () => {
     if (!selectedFile) return;
 
