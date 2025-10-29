@@ -2,14 +2,14 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, ListFilter, ChefHat, Salad, LogIn } from 'lucide-react';
+import { Plus, LogIn } from 'lucide-react';
 import { getRecipes } from '../../lib/recipes';
 import { Recipe, RecipeStatus, RecipeDifficulty } from '../../lib/types';
-import CustomSelect from '../../components/CustomSelect';
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { useAuth } from '@/app/context/AuthContext';
+import SearchAndActions from '@/components/SearchAndActions';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -19,7 +19,6 @@ export default function RecipesPage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<{ difficulty: RecipeDifficulty | 'all', status: RecipeStatus | 'all', cuisineType: string }>({ difficulty: 'all', status: 'all', cuisineType: 'all' });
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -49,36 +48,16 @@ export default function RecipesPage() {
     setSearchTerm(term);
   };
 
-  // const handleFilterChange = (filterName: keyof typeof filters, value: string) => {
-  //   if (filterName === 'difficulty') {
-  //     setFilters(prev => ({ ...prev, difficulty: value as RecipeDifficulty | 'all' }));
-  //   } else if (filterName === 'status') {
-  //     setFilters(prev => ({ ...prev, status: value as RecipeStatus | 'all' }));
-  //   } else {
-  //     setFilters(prev => ({ ...prev, [filterName]: value }));
-  //   }
-  // };
-
   const filteredRecipes = useMemo(() => {
     return recipes.filter(recipe => {
-      const searchMatch = searchTerm.trim() === '' ||
+      return searchTerm.trim() === '' ||
         recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         recipe.description.toLowerCase().includes(searchTerm.toLowerCase())||
         recipe.cuisineType.toLowerCase().includes(searchTerm.toLowerCase())||
         recipe.difficulty.toLowerCase().includes(searchTerm.toLowerCase())||
         recipe.status.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const difficultyMatch = filters.difficulty === 'all' || recipe.difficulty === filters.difficulty;
-      const statusMatch = filters.status === 'all' || recipe.status === filters.status;
-      const cuisineMatch = filters.cuisineType === 'all' || recipe.cuisineType === filters.cuisineType;
-
-      return searchMatch && difficultyMatch && statusMatch && cuisineMatch;
     });
-  }, [recipes, searchTerm, filters]);
-
-  const difficulties: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
-  const statuses: RecipeStatus[] = ['draft', 'bot_validated', 'taste_tested', 'approved'];
-  const cuisines = useMemo(() => Array.from(new Set(recipes.map(r => r.cuisineType))), [recipes]);
+  }, [recipes, searchTerm]);
 
   const difficultyOrder: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
   const statusOrder: RecipeStatus[] = ['draft', 'bot_validated', 'taste_tested', 'approved'];
@@ -147,54 +126,17 @@ export default function RecipesPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-5xl font-extrabold text-gray-900">Your Recipes</h1>
-          <div className="md:col-span-1">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search recipes..."
-                onChange={(e) => handleSearch(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 transition-shadow duration-300 shadow-sm hover:shadow-md"
-              />
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            </div>
-          </div>
         </div>
 
-        <div className="mb-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {/* <div className="md:col-span-3 flex items-center justify-end space-x-4">
-                    <div className="relative">
-                        <CustomSelect
-                            options={[{ value: 'all', label: 'All Difficulties' }, ...difficulties.map(d => ({ value: d, label: d }))]} 
-                            value={filters.difficulty} 
-                            onChange={(value) => handleFilterChange('difficulty', value)}
-                            placeholder="Select Difficulty"
-                        />
-                        <ChefHat className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    </div>
-
-                    <div className="relative">
-                         <CustomSelect
-                            options={[{ value: 'all', label: 'All Statuses' }, ...statuses.map(s => ({ value: s, label: s }))]} 
-                            value={filters.status} 
-                            onChange={(value) => handleFilterChange('status', value)}
-                            placeholder="Select Status"
-                        />
-                        <ListFilter className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    </div>
-
-                    <div className="relative">
-                        <CustomSelect
-                            options={[{ value: 'all', label: 'All Cuisines' }, ...cuisines.map(c => ({ value: c, label: c }))]} 
-                            value={filters.cuisineType} 
-                            onChange={(value) => handleFilterChange('cuisineType', value)}
-                            placeholder="Select Cuisine"
-                        />
-                        <Salad className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    </div>
-                </div> */}
-          </div>
-        </div>
+        <SearchAndActions onSearch={handleSearch} placeholder="Search recipes...">
+          <button
+            onClick={() => router.push('/recipes/new')}
+            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Create Recipe</span>
+          </button>
+        </SearchAndActions>
 
         {filteredRecipes.length > 0 ? (
           <div

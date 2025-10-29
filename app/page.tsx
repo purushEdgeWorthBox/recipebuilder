@@ -7,7 +7,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center">
       <div className="text-center mb-12">
-        <h1 className="text-5xl font-extrabold text-gray-900">Welcome to Your Kitchen</h1>
+        <h1 className="text-5xl font-extrabold text-green-900">Welcome to Your Kitchen</h1>
         <p className="mt-4 text-xl text-gray-600">Manage your recipes and ingredients with ease.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">

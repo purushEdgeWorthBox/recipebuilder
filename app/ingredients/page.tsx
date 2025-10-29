@@ -1,18 +1,18 @@
 'use client'
 
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getIngredients } from '../../lib/ingredients';
-import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
 import { Ingredient, IngredientStatus } from '../../lib/types';
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { useAuth } from '@/app/context/AuthContext';
-import { Download, LogIn, Upload, X } from 'lucide-react';
+import { Download, LogIn, Upload, X, Plus } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { Button } from '@headlessui/react';
 import { useToastUI } from '@/components/ui/toast';
+import SearchAndActions from '@/components/SearchAndActions';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -22,30 +22,37 @@ export default function IngredientsPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState<{ status: string; storageLocation: string; }>({ status: '', storageLocation: '' });
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const toast = useToastUI();
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+        setIsUploadModalOpen(false);
+        setSelectedFile(null);
+      }
+    };
+    if (isUploadModalOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isUploadModalOpen]);
+
 
   const handleDownloadTemplate = async () => {
     try {
-      // Create a new workbook
       const wb = XLSX.utils.book_new();
-
-      // Define the headers for the Excel file
       const headers = [
         'name', 'description', 'status', 'storageLocation',
         'shelfLifeInHours', 'foodCategory', 'unit', 'pricePerUnit'
       ];
-
-      // Create a worksheet with headers
       const ws = XLSX.utils.json_to_sheet([{}], { header: headers });
-
-      // Add the worksheet to the workbook
       XLSX.utils.book_append_sheet(wb, ws, 'Ingredients');
-
-      // Generate Excel file
       XLSX.writeFile(wb, 'ingredients-template.xlsx');
     } catch (error) {
       console.error('Error generating template:', error);
@@ -62,16 +69,10 @@ export default function IngredientsPage() {
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
       const jsonData = XLSX.utils.sheet_to_json<Partial<Ingredient>>(firstSheet);
 
-      // Log the parsed data
       console.log('Parsed ingredients from Excel:', jsonData);
 
-      // Here you would typically save the processed ingredients to your database
-      // await saveIngredients(jsonData);
-
-      // Show success message
       toast.success('Ingredients uploaded successfully!');
 
-      // Refresh ingredients list
       const updatedIngredients = await getIngredients();
       setIngredients(updatedIngredients);
 
@@ -79,7 +80,6 @@ export default function IngredientsPage() {
       console.error('Error processing Excel file:', error);
       toast.error('Failed to process Excel file. Please check the file format and try again.');
     } finally {
-      // Close modal and reset state
       setSelectedFile(null);
       setIsUploadModalOpen(false);
     }
@@ -93,10 +93,6 @@ export default function IngredientsPage() {
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
-  };
-
-  const handleFilterChange = (filterName: keyof typeof filters, value: string) => {
-    setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -126,19 +122,11 @@ export default function IngredientsPage() {
 
   const filteredIngredients = useMemo(() => {
     return ingredients.filter(ingredient => {
-      const searchMatch = searchTerm.trim() === '' ||
+      return searchTerm.trim() === '' ||
         ingredient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (ingredient.description && ingredient.description.toLowerCase().includes(searchTerm.toLowerCase()));
-
-      const statusMatch = !filters.status || ingredient.status === filters.status;
-      const storageLocationMatch = !filters.storageLocation || ingredient.storageLocation === filters.storageLocation;
-
-      return searchMatch && statusMatch && storageLocationMatch;
     });
-  }, [ingredients, searchTerm, filters]);
-
-  const statuses = useMemo(() => Array.from(new Set(ingredients.map(i => i.status))), [ingredients]);
-  const storageLocations = useMemo(() => Array.from(new Set(ingredients.map(i => i.storageLocation))), [ingredients]);
+  }, [ingredients, searchTerm]);
 
   const statusOrder: IngredientStatus[] = ["draft", "quality_checked", "approved", "inactive"];
 
@@ -226,24 +214,24 @@ export default function IngredientsPage() {
             <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">Ingredients</h1>
             <p className="mt-2 text-xl text-gray-500">Manage your ingredients here.</p>
           </div>
-          <div className="flex space-x-4">
-            <button
-              onClick={() => setIsUploadModalOpen(true)}
-              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105"
-            >
-              <Upload className="w-5 h-5" />
-              <span>Import</span>
-            </button>
-          </div>
         </div>
 
-        <IngredientSearchAndFilter
-          onSearch={handleSearch}
-          onFilterChange={handleFilterChange}
-          statuses={statuses}
-          storageLocations={storageLocations}
-          filters={filters}
-        />
+        <SearchAndActions onSearch={handleSearch} placeholder="Search ingredients...">
+          <button
+            onClick={() => router.push('/ingredients/new')}
+            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Create Ingredient</span>
+          </button>
+          <button
+            onClick={() => setIsUploadModalOpen(true)}
+            className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-800 font-bold py-3 px-4 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 border border-gray-300"
+          >
+            <Upload className="w-5 h-5" />
+            <span>Import</span>
+          </button>
+        </SearchAndActions>
 
         {filteredIngredients.length > 0 ? (
           <div
@@ -278,8 +266,8 @@ export default function IngredientsPage() {
         )}
       </div>
       {isUploadModalOpen ? (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-8 w-full max-w-2xl">
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50">
+          <div ref={modalRef} className="bg-white rounded-2xl p-8 w-full max-w-2xl">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold text-gray-900">Import Ingredients</h2>
               <button
