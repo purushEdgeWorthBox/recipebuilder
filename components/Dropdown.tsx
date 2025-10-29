@@ -9,6 +9,7 @@ interface DropdownProps {
   value: string;
   onChange: (name: string, value: string) => void;
   placeholder?: string;
+  error?: string;
 }
 
 export default function Dropdown({
@@ -18,6 +19,7 @@ export default function Dropdown({
   value,
   onChange,
   placeholder = 'Select...',
+  error,
 }: DropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selectRef = useRef<HTMLDivElement>(null);
@@ -51,6 +53,12 @@ export default function Dropdown({
     };
   }, []);
 
+  const buttonClassName = `relative w-full cursor-default rounded-md border bg-white py-2 pl-3 pr-10 text-left shadow-sm focus:outline-none focus:ring-1 sm:text-sm ${
+    error
+      ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+      : 'border-gray-300 focus:border-green-500 focus:ring-green-500'
+  }`;
+
   return (
     <div ref={selectRef}>
       <label htmlFor={name} className="block text-sm font-medium text-gray-700">{label}</label>
@@ -58,7 +66,7 @@ export default function Dropdown({
         <button
           type="button"
           id={name}
-          className="relative w-full cursor-default rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 text-left shadow-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500 sm:text-sm"
+          className={buttonClassName}
           onClick={() => setIsOpen(!isOpen)}
         >
           <span className="block truncate">{getLabel(value)}</span>
@@ -92,6 +100,7 @@ export default function Dropdown({
           </ul>
         )}
       </div>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
   );
 }

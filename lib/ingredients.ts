@@ -1,6 +1,6 @@
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
-import { Ingredient, IngredientStatus, Concentration, StorageLocation, Unit } from './types';
+import { Ingredient, IngredientStatus, Concentration, StorageLocation, FoodCategory, DietaryClassification, Allergy, PhysicalProperties, NutritionalInfo, EnvironmentalInfo, BotHandlingInfo } from './types';
 
 const ingredientsCollection = collection(db, 'ingredients');
 
@@ -10,13 +10,21 @@ const validateIngredient = (data: any, id: string): Ingredient => {
     id,
     name: data.name,
     description: data.description,
+    category: data.category as FoodCategory,
+    dietaryClassification: data.dietaryClassification || [],
+    allergies: data.allergies,
+    physicalProperties: data.physicalProperties,
+    nutritionalInfo: data.nutritionalInfo,
+    environmentalInfo: data.environmentalInfo,
     concentration: data.concentration as Concentration,
     storageLocation: data.storageLocation as StorageLocation,
-    shelfLifeInHours: data.shelfLifeInHours,
     storageTemperature: data.storageTemperature,
-    unit: data.unit as Unit,
-    status: data.status as IngredientStatus,
+    shelfLifeInHours: data.shelfLifeInHours,
+    botHandlingInfo: data.botHandlingInfo,
     tags: data.tags || [],
+    imageUrl: data.imageUrl,
+    notes: data.notes,
+    status: data.status as IngredientStatus,
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
   };
@@ -36,7 +44,7 @@ export const getIngredient = async (id: string): Promise<Ingredient | null> => {
   return null;
 };
 
-export const addIngredient = async (ingredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>): Promise<Ingredient> => {
+export const createIngredient = async (ingredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>): Promise<Ingredient> => {
   const newIngredient = {
     ...ingredient,
     status: ingredient.status || ('draft' as IngredientStatus),

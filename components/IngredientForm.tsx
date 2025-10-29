@@ -1,7 +1,7 @@
-'use client'
+'use client';
 
 import { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-import { Ingredient, Concentration, StorageLocation, IngredientStatus, FoodCategory, DietaryClassification, Allergy, Subsystem, PreferredContainerType, BotHandlingInfo } from '../lib/types';
+import { Ingredient, Concentration, StorageLocation, IngredientStatus, FoodCategory, DietaryClassification, Allergy, Subsystem, PreferredContainerType, BotHandlingInfo, Unit } from '../lib/types';
 import { getIngredients } from '../lib/ingredients';
 import TextInput from './TextInput';
 import Dropdown from './Dropdown';
@@ -14,10 +14,14 @@ const DIETARY_CLASSIFICATIONS: DietaryClassification[] = ["vegan", "vegetarian",
 const ALLERGIES: Allergy[] = ["milk", "egg", "fish", "shellfish", "tree_nuts", "peanuts", "wheat", "soy", "sesame", "none"];
 const SUBSYSTEMS: Subsystem[] = ["Refrigerator", "Steamer", "Stirrer", "Ghee Dispenser", "Toppings", "Peristaltic", "Blender", "Garnishing", "Gantry", "Heater"];
 const PREFERRED_CONTAINER_TYPES: PreferredContainerType[] = ["canister", "plastic_container", "milton", "freezer_container", "bottle"];
+const UNITS: Unit[] = ["g", "ml"];
 
 const concentrationOptions = CONCENTRATIONS.map(c => ({ value: c, label: c }));
 const categoryOptions = FOOD_CATEGORIES.map(c => ({ value: c, label: c }));
 const storageLocationOptions = STORAGE_LOCATIONS.map(sl => ({ value: sl, label: sl }));
+const unitOptions = UNITS.map(u => ({ value: u, label: u }));
+
+const SECTIONS = ['general', 'classification', 'storage', 'automation', 'status'];
 
 interface IngredientFormProps {
   onSave: (ingredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>) => void;
@@ -37,13 +41,14 @@ const newIngredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'> = {
   shelfLifeInHours: 0,
   status: 'draft',
   tags: [],
+  unit: 'g',
 };
 
 export default function IngredientForm({ onSave, initialData, onDelete, ingredientId }: IngredientFormProps) {
   const [ingredient, setIngredient] = useState<Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>>({ ...newIngredient, ...(initialData || {}) });
   const [allIngredients, setAllIngredients] = useState<Ingredient[]>([]);
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState('general');
+  const [activeSection, setActiveSection] = useState(SECTIONS[0]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const fetchIngredients = async () => {
@@ -57,22 +62,62 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
     setIngredient({ ...newIngredient, ...(initialData || {}) });
   }, [initialData]);
 
-  const handleNameChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const newName = e.target.value;
-    setIngredient({ ...ingredient, name: newName });
+  const validateSection = (section: string): Record<string, string> => {
+    const newErrors: Record<string, string> = {};
+    switch (section) {
+      case 'general':
+        if (!ingredient.name) {
+            newErrors.name = 'Ingredient name is required';
+        } else if (allIngredients.some(i => i.name.toLowerCase() === ingredient.name.toLowerCase().trim() && i.id !== ingredientId)) {
+            newErrors.name = 'An ingredient with this name already exists.';
+        }
+        if (!ingredient.description) newErrors.description = 'Description is required';
+        break;
+      case 'classification':
+        if (!ingredient.category) newErrors.category = 'Category is required';
+        if (ingredient.dietaryClassification.length === 0) newErrors.dietaryClassification = 'At least one dietary classification is required';
+        if (!ingredient.allergies || ingredient.allergies.length === 0) newErrors.allergies = 'At least one allergy is required';
+        break;
+      case 'storage':
+        if (!ingredient.concentration) newErrors.concentration = 'Concentration is required';
+        if (!ingredient.storageLocation) newErrors.storageLocation = 'Storage location is required';
+        if (ingredient.shelfLifeInHours <= 0) newErrors.shelfLifeInHours = 'Shelf life must be greater than 0';
+        if (!ingredient.unit) newErrors.unit = 'Unit is required';
+        break;
+      case 'automation':
+        if (ingredient.botHandlingInfo?.idealDispenseRate && ingredient.botHandlingInfo.idealDispenseRate <= 0) newErrors.idealDispenseRate = 'Ideal dispense rate must be a positive number';
+        if (ingredient.botHandlingInfo?.minLoadQuantity && ingredient.botHandlingInfo?.maxLoadQuantity && ingredient.botHandlingInfo.maxLoadQuantity < ingredient.botHandlingInfo.minLoadQuantity) newErrors.maxLoadQuantity = 'Max load quantity must be greater than or equal to min load quantity';
+        if (!ingredient.botHandlingInfo?.compatibleSubsystems || ingredient.botHandlingInfo.compatibleSubsystems.length === 0) newErrors.compatibleSubsystems = 'At least one compatible subsystem is required';
+        if (!ingredient.botHandlingInfo?.preferredContainerTypes || ingredient.botHandlingInfo.preferredContainerTypes.length === 0) newErrors.preferredContainerTypes = 'At least one preferred container type is required';
+        break;
+      default:
+        break;
+    }
+    return newErrors;
+  }
 
-    if (
-      allIngredients.some(
-        (i) => i.name.toLowerCase() === newName.toLowerCase().trim() && i.id !== ingredientId
-      )
-    ) {
-      setNameError('An ingredient with this name already exists.');
-    } else {
-      setNameError(null);
+  const handleNext = () => {
+    const newErrors = validateSection(activeSection);
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+    setErrors({});
+    const currentIndex = SECTIONS.indexOf(activeSection);
+    if (currentIndex < SECTIONS.length - 1) {
+      setActiveSection(SECTIONS[currentIndex + 1]);
+    }
+  };
+
+  const handlePrevious = () => {
+    const currentIndex = SECTIONS.indexOf(activeSection);
+    if (currentIndex > 0) {
+      setActiveSection(SECTIONS[currentIndex - 1]);
     }
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setErrors({});
     const { name, value } = e.target;
     const type = e.target.getAttribute('type');
     const [section, field] = name.split('.');
@@ -96,6 +141,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
   };
   
   const handleCheckboxChange = (name: string, value: string) => {
+    setErrors({});
     setIngredient(prev => {
         const currentValues = prev[name as keyof typeof prev] as string[] || [];
         const newValues = currentValues.includes(value)
@@ -106,6 +152,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
   };
 
   const handleBotHandlingCheckboxChange = (field: 'compatibleSubsystems' | 'preferredContainerTypes', value: string) => {
+    setErrors({});
     setIngredient(prev => {
         const botInfo = prev.botHandlingInfo || { compatibleSubsystems: [] };
         const currentValues = (botInfo[field] as string[] | undefined) || [];
@@ -125,6 +172,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
   };
 
   const handleSelectChange = (name: string, value: any) => {
+    setErrors({});
     const [section, field] = name.split('.');
     if (section === 'botHandlingInfo' && field) {
         setIngredient(prev => ({
@@ -141,16 +189,30 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
   };
 
   const handleTagsChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setErrors({});
     const { value } = e.target;
     const tags = value.split(',').map(tag => tag.trim());
     setIngredient({ ...ingredient, tags });
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!nameError) {
-      onSave(ingredient);
+  const handleSubmit = (e?: FormEvent) => {
+    e?.preventDefault();
+    const allErrors: Record<string, string> = {};
+    SECTIONS.forEach(section => {
+        const sectionErrors = validateSection(section);
+        Object.assign(allErrors, sectionErrors);
+    });
+
+    if (Object.keys(allErrors).length > 0) {
+        setErrors(allErrors);
+        const firstErrorSection = SECTIONS.find(section => 
+            Object.keys(validateSection(section)).length > 0
+        );
+        if(firstErrorSection) setActiveSection(firstErrorSection);
+        return;
     }
+    
+    onSave(ingredient);
   };
   
   const renderSection = () => {
@@ -164,10 +226,10 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                 </div>
                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                 <div className="sm:col-span-6">
-                    <TextInput label="Name" name="name" value={ingredient.name} onChange={handleNameChange} required error={nameError} />
+                    <TextInput label="Name" name="name" value={ingredient.name} onChange={handleChange} required error={errors.name} />
                 </div>
                 <div className="sm:col-span-6">
-                    <TextInput label="Description" name="description" value={ingredient.description || ''} onChange={handleChange} textarea rows={3} />
+                    <TextInput label="Description" name="description" value={ingredient.description || ''} onChange={handleChange} textarea rows={3} error={errors.description} required/>
                 </div>
                 <div className="sm:col-span-6">
                     <TextInput label="Image URL" name="imageUrl" value={ingredient.imageUrl || ''} onChange={handleChange} />
@@ -190,7 +252,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                 </div>
                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                     <div className="sm:col-span-3">
-                        <Dropdown label="Category" name="category" options={categoryOptions} value={ingredient.category} onChange={(name, value) => handleSelectChange(name, value as FoodCategory)} />
+                        <Dropdown label="Category" name="category" options={categoryOptions} value={ingredient.category} onChange={(name, value) => handleSelectChange(name, value as FoodCategory)} error={errors.category} />
                     </div>
                     <div className="sm:col-span-6">
                         <label className="block text-sm font-medium text-gray-700">Dietary Classification</label>
@@ -202,6 +264,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                                 </label>
                             ))}
                         </div>
+                        {errors.dietaryClassification && <p className="mt-2 text-sm text-red-600">{errors.dietaryClassification}</p>}
                     </div>
                     <div className="sm:col-span-6">
                         <label className="block text-sm font-medium text-gray-700">Allergies</label>
@@ -213,6 +276,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                                 </label>
                             ))}
                         </div>
+                        {errors.allergies && <p className="mt-2 text-sm text-red-600">{errors.allergies}</p>}
                     </div>
                 </div>
             </div>
@@ -226,13 +290,16 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                 </div>
                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                     <div className="sm:col-span-3">
-                        <Dropdown label="Concentration" name="concentration" options={concentrationOptions} value={ingredient.concentration} onChange={(name, value) => handleSelectChange(name, value as Concentration)} />
+                        <Dropdown label="Concentration" name="concentration" options={concentrationOptions} value={ingredient.concentration} onChange={(name, value) => handleSelectChange(name, value as Concentration)} error={errors.concentration} />
                     </div>
                     <div className="sm:col-span-3">
-                        <Dropdown label="Storage Location" name="storageLocation" options={storageLocationOptions} value={ingredient.storageLocation} onChange={(name, value) => handleSelectChange(name, value as StorageLocation)} />
+                        <Dropdown label="Storage Location" name="storageLocation" options={storageLocationOptions} value={ingredient.storageLocation} onChange={(name, value) => handleSelectChange(name, value as StorageLocation)} error={errors.storageLocation} />
                     </div>
                     <div className="sm:col-span-3">
-                        <TextInput label="Shelf Life (hours)" name="shelfLifeInHours" type="number" value={ingredient.shelfLifeInHours || ''} onChange={handleChange} required />
+                        <TextInput label="Shelf Life (hours)" name="shelfLifeInHours" type="number" value={ingredient.shelfLifeInHours || ''} onChange={handleChange} required error={errors.shelfLifeInHours} />
+                    </div>
+                    <div className="sm:col-span-3">
+                         <Dropdown label="Unit" name="unit" options={unitOptions} value={ingredient.unit || ''} onChange={(name, value) => handleSelectChange(name, value as Unit)} error={errors.unit} />
                     </div>
                     {ingredient.storageLocation === 'refrigerator' && (
                         <div className="sm:col-span-3">
@@ -251,13 +318,13 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                     </div>
                     <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                         <div className="sm:col-span-3">
-                            <TextInput label="Ideal Dispense Rate (ml/s or g/s)" name="botHandlingInfo.idealDispenseRate" type="number" value={ingredient.botHandlingInfo?.idealDispenseRate || ''} onChange={handleChange} />
+                            <TextInput label="Ideal Dispense Rate (ml/s or g/s)" name="botHandlingInfo.idealDispenseRate" type="number" value={ingredient.botHandlingInfo?.idealDispenseRate || ''} onChange={handleChange} error={errors.idealDispenseRate} required/>
                         </div>
                         <div className="sm:col-span-3">
                             <TextInput label="Min Load Quantity" name="botHandlingInfo.minLoadQuantity" type="number" value={ingredient.botHandlingInfo?.minLoadQuantity || ''} onChange={handleChange} />
                         </div>
                         <div className="sm:col-span-3">
-                            <TextInput label="Max Load Quantity" name="botHandlingInfo.maxLoadQuantity" type="number" value={ingredient.botHandlingInfo?.maxLoadQuantity || ''} onChange={handleChange} />
+                            <TextInput label="Max Load Quantity" name="botHandlingInfo.maxLoadQuantity" type="number" value={ingredient.botHandlingInfo?.maxLoadQuantity || ''} onChange={handleChange} error={errors.maxLoadQuantity} />
                         </div>
                         <div className="sm:col-span-3">
                             <TextInput label="Reload Frequency (hours)" name="botHandlingInfo.reloadFrequencyInHours" type="number" value={ingredient.botHandlingInfo?.reloadFrequencyInHours || ''} onChange={handleChange} />
@@ -278,6 +345,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                                     </label>
                                 ))}
                             </div>
+                            {errors.compatibleSubsystems && <p className="mt-2 text-sm text-red-600">{errors.compatibleSubsystems}</p>}
                         </div>
                         <div className="sm:col-span-6">
                             <label className="block text-sm font-medium text-gray-700">Preferred Container Types</label>
@@ -295,6 +363,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                                     </label>
                                 ))}
                             </div>
+                            {errors.preferredContainerTypes && <p className="mt-2 text-sm text-red-600">{errors.preferredContainerTypes}</p>}
                         </div>
                         <div className="sm:col-span-6">
                             <label className="flex items-center">
@@ -317,7 +386,10 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                     <button
                     key={status}
                     type="button"
-                    onClick={() => setIngredient({ ...ingredient, status })}
+                    onClick={() => {
+                        setErrors({});
+                        setIngredient({ ...ingredient, status });
+                    }}
                     className={`py-2 px-4 rounded-lg font-semibold transition-all duration-200 ${ingredient.status === status ? 'bg-green-600 text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
                     {status}
                     </button>
@@ -331,14 +403,19 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <div className="space-y-8">
         <div className="border-b border-gray-200">
             <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-                <button type="button" onClick={() => setActiveSection('general')} className={`${activeSection === 'general' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>General</button>
-                <button type="button" onClick={() => setActiveSection('classification')} className={`${activeSection === 'classification' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>Classification</button>
-                <button type="button" onClick={() => setActiveSection('storage')} className={`${activeSection === 'storage' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>Storage & Handling</button>
-                <button type="button" onClick={() => setActiveSection('automation')} className={`${activeSection === 'automation' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>Automation</button>
-                <button type="button" onClick={() => setActiveSection('status')} className={`${activeSection === 'status' ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}>Status</button>
+                {SECTIONS.map(section => (
+                    <button 
+                        key={section} 
+                        type="button" 
+                        onClick={() => setActiveSection(section)} 
+                        className={`${activeSection === section ? 'border-green-500 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                    >
+                        {section.charAt(0).toUpperCase() + section.slice(1)}
+                    </button>
+                ))}
             </nav>
         </div>
 
@@ -353,13 +430,24 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
               </button>
             )}
           </div>
-          <div className="flex">
-            <button type="submit" disabled={!!nameError} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
-              {initialData ? 'Save Changes' : 'Save'}
-            </button>
-          </div>
+          <div className="flex space-x-4">
+                {SECTIONS.indexOf(activeSection) > 0 && (
+                    <button type="button" onClick={handlePrevious} className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg">
+                        Previous
+                    </button>
+                )}
+                {SECTIONS.indexOf(activeSection) < SECTIONS.length - 1 ? (
+                    <button type="button" onClick={handleNext} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg">
+                        Next
+                    </button>
+                ) : (
+                    <button type="button" onClick={handleSubmit} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300">
+                        {initialData ? 'Save Changes' : 'Save'}
+                    </button>
+                )}
+            </div>
         </div>
       </div>
-    </form>
+    </div>
   );
 }

@@ -4,13 +4,15 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getIngredient, updateIngredient, deleteIngredient } from '@/lib/ingredients';
 import { Ingredient, IngredientStatus } from '@/lib/types';
-import { ArrowLeft, ChevronRight, Edit, Trash2, Calendar, Clock, Thermometer, Tag, FlaskConical, Warehouse, Ruler, TestTubeDiagonal, Info, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Edit, Trash2, Clock, Thermometer, Tag, FlaskConical, Warehouse, TestTubeDiagonal, Info, ShieldCheck, Archive, XCircle } from 'lucide-react';
 
 const statusConfig: { [key in IngredientStatus]: { color: string; label: string; icon: React.ReactNode } } = {
     draft: { color: 'border-gray-300 bg-gray-100 text-gray-800', label: 'Draft', icon: <Info size={16} /> },
     quality_checked: { color: 'border-yellow-400 bg-yellow-50 text-yellow-800', label: 'Quality Checked', icon: <TestTubeDiagonal size={16} /> },
     approved: { color: 'border-green-400 bg-green-50 text-green-800', label: 'Approved', icon: <ShieldCheck size={16} /> },
     inactive: { color: 'border-red-400 bg-red-50 text-red-800', label: 'Inactive', icon: <Trash2 size={16} /> },
+    out_of_stock: { color: 'border-orange-400 bg-orange-50 text-orange-800', label: 'Out of Stock', icon: <Archive size={16} /> },
+    deleted: { color: 'border-stone-400 bg-stone-50 text-stone-800', label: 'Deleted', icon: <XCircle size={16} /> },
 };
 
 const DetailCard = ({ title, children }: { title: string, children: React.ReactNode }) => (
@@ -98,7 +100,6 @@ export default function IngredientPage() {
                         <DetailCard title="Ingredient Details">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-8">
                                 <DetailItem icon={<TestTubeDiagonal size={24} />} label="Concentration" value={ingredient.concentration} />
-                                <DetailItem icon={<Ruler size={24} />} label="Unit" value={ingredient.unit} />
                                 {ingredient.tags && ingredient.tags.length > 0 && (
                                     <div className="sm:col-span-2">
                                         <DetailItem icon={<Tag size={24} />} label="Tags" value={ingredient.tags.join(', ')} />

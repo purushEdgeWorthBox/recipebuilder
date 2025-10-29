@@ -13,6 +13,9 @@ interface TextInputProps {
   textarea?: boolean;
   rows?: number;
   error?: string | null;
+  step?: number;
+  min?: number;
+  max?: number;
 }
 
 export default function TextInput({
@@ -26,11 +29,17 @@ export default function TextInput({
   textarea = false,
   rows = 3,
   error = null,
+  step,
+  min,
+  max,
 }: TextInputProps) {
+  // Prevent passing NaN to the input value attribute, which causes a React error.
+  const processedValue = (type === 'number' && (value === null || Number.isNaN(value as number))) ? '' : value;
+
   const commonProps = {
     name,
     id: name,
-    value,
+    value: processedValue,
     onChange,
     required,
     placeholder,
@@ -43,7 +52,7 @@ export default function TextInput({
       {textarea ? (
         <textarea {...commonProps} rows={rows} />
       ) : (
-        <input {...commonProps} type={type} />
+        <input {...commonProps} type={type} step={step} min={min} max={max} />
       )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>

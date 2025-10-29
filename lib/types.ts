@@ -8,7 +8,7 @@ export type StorageLocation =
  
 export type Unit =
   | "g"
-  | "ml"
+  | "ml";
  
 export type IngredientStatus =
   | "draft"
@@ -70,7 +70,7 @@ export type Subsystem =
   export type PreferredContainerType =
   | "canister"           // sealed cylindrical container for dry or powdered ingredients
   | "plastic_container"  // general-purpose plastic box or tray for solids or semi-solids
-  | "milton"             // insulated container used to maintain temperature (hot/cold)
+  | "milton"             // insulated container to maintain temperature (hot/cold)
   | "freezer_container"  // cold-stored container for frozen ingredients
   | "bottle";            // used for liquid ingredients like milk, ghee, or syrups
  
@@ -117,9 +117,10 @@ export interface BotHandlingInfo {
 }
  
 export interface AlternativeIngredient {
-  ingredientId: string; // references an existing ingredient by ID
-  quantityAdjustment: number; // positive or negative percentage (e.g., 1.2 = 20% more, 0.8 = 20% less)
-  notes?: string; // optional descriptive notes
+  ingredientId: string;
+  name: string;
+  quantityAdjustment: number;
+  notes?: string;
 }
  
  
@@ -145,6 +146,7 @@ export interface Ingredient {
   storageLocation: StorageLocation;
   storageTemperature?: number;
   shelfLifeInHours: number;
+  unit?: Unit;
  
   // Bot / Automation
   botHandlingInfo?: BotHandlingInfo;
@@ -172,10 +174,10 @@ export interface RecipeIngredient {
   name: string;
   quantity: number;
   unit: Unit;
-  subsystem?: Subsystem; // where it will be dispensed from
+  subsystem?: Subsystem;
   preheatRequired?: boolean;
-  alternative?: AlternativeIngredient;
-  mixSpeed?: number; // for stirrers
+  alternatives?: AlternativeIngredient[];
+  mixSpeed?: number;
 }
  
 export interface Step {
