@@ -2,27 +2,15 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, ListFilter, ChefHat, Salad, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, ListFilter, ChefHat, Salad } from 'lucide-react';
 import { getRecipes } from '../../lib/recipes';
 import { Recipe, RecipeStatus, RecipeDifficulty } from '../../lib/types';
 import CustomSelect from '../../components/CustomSelect';
+import { AgGridReact } from 'ag-grid-react';
+import 'ag-grid-community/styles/ag-theme-quartz.css';
+import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 
-type SortableKeys = 'difficulty' | 'status';
-
-const getStatusColor = (status: RecipeStatus) => {
-  switch (status) {
-    case 'draft':
-      return 'bg-yellow-100 hover:bg-yellow-200';
-    case 'bot validated':
-      return 'bg-blue-100 hover:bg-blue-200';
-    case 'taste tested':
-      return 'bg-purple-100 hover:bg-purple-200';
-    case 'approved':
-      return 'bg-green-100 hover:bg-green-200';
-    default:
-      return 'hover:bg-gray-100';
-  }
-};
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 export default function RecipesPage() {
   const router = useRouter();
@@ -30,7 +18,6 @@ export default function RecipesPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<{ difficulty: RecipeDifficulty | 'all', status: RecipeStatus | 'all', cuisineType: string }>({ difficulty: 'all', status: 'all', cuisineType: 'all' });
-  const [sortConfig, setSortConfig] = useState<{ key: SortableKeys; direction: 'ascending' | 'descending' } | null>(null);
 
   useEffect(() => {
     const fetchRecipes = async () => {
@@ -46,8 +33,10 @@ export default function RecipesPage() {
     fetchRecipes();
   }, []);
 
-  const handleRowClick = (id: string) => {
-    router.push(`/recipes/${id}`);
+  const handleRowClick = (event: RowClickedEvent<Recipe>) => {
+    if (event.data) {
+      router.push(`/recipes/${event.data.id}`);
+    }
   };
 
   const handleSearch = (term: string) => {
@@ -55,11 +44,17 @@ export default function RecipesPage() {
   };
 
   const handleFilterChange = (filterName: keyof typeof filters, value: string) => {
-    setFilters(prev => ({ ...prev, [filterName]: value }));
+    if (filterName === 'difficulty') {
+        setFilters(prev => ({ ...prev, difficulty: value as RecipeDifficulty | 'all' }));
+    } else if (filterName === 'status') {
+        setFilters(prev => ({ ...prev, status: value as RecipeStatus | 'all'}));
+    } else {
+        setFilters(prev => ({ ...prev, [filterName]: value }));
+    }
   };
 
-  const sortedAndFilteredRecipes = useMemo(() => {
-    let filtered = recipes.filter(recipe => {
+  const filteredRecipes = useMemo(() => {
+    return recipes.filter(recipe => {
       const searchMatch = searchTerm.trim() === '' ||
         recipe.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         recipe.description.toLowerCase().includes(searchTerm.toLowerCase());
@@ -70,60 +65,51 @@ export default function RecipesPage() {
 
       return searchMatch && difficultyMatch && statusMatch && cuisineMatch;
     });
-
-    if (sortConfig !== null) {
-      const difficultyOrder: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
-      const statusOrder: RecipeStatus[] = ['draft', 'bot validated', 'taste tested', 'approved'];
-
-      filtered.sort((a, b) => {
-        let aValue: any;
-        let bValue: any;
-
-        if (sortConfig.key === 'difficulty') {
-          aValue = difficultyOrder.indexOf(a.difficulty);
-          bValue = difficultyOrder.indexOf(b.difficulty);
-        } else if (sortConfig.key === 'status') {
-          aValue = statusOrder.indexOf(a.status);
-          bValue = statusOrder.indexOf(b.status);
-        } else {
-          aValue = a[sortConfig.key];
-          bValue = b[sortConfig.key];
-        }
-
-        if (aValue < bValue) {
-          return sortConfig.direction === 'ascending' ? -1 : 1;
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'ascending' ? 1 : -1;
-        }
-        return 0;
-      });
-    }
-
-    return filtered;
-  }, [recipes, searchTerm, filters, sortConfig]);
-
-  const requestSort = (key: SortableKeys) => {
-    let direction: 'ascending' | 'descending' = 'ascending';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
-      direction = 'descending';
-    }
-    setSortConfig({ key, direction });
-  };
-
-  const getSortIcon = (key: SortableKeys) => {
-    if (!sortConfig || sortConfig.key !== key) {
-      return null;
-    }
-    if (sortConfig.direction === 'ascending') {
-      return <ChevronUp className="w-4 h-4 inline-block ml-1" />;
-    }
-    return <ChevronDown className="w-4 h-4 inline-block ml-1" />;
-  };
+  }, [recipes, searchTerm, filters]);
 
   const difficulties: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
-  const statuses: RecipeStatus[] = ['draft', 'bot validated', 'taste tested', 'approved'];
+  const statuses: RecipeStatus[] = ['draft', 'bot_validated', 'taste_tested', 'approved'];
   const cuisines = useMemo(() => Array.from(new Set(recipes.map(r => r.cuisineType))), [recipes]);
+
+  const difficultyOrder: RecipeDifficulty[] = ['Easy', 'Medium', 'Hard'];
+  const statusOrder: RecipeStatus[] = ['draft', 'bot_validated', 'taste_tested', 'approved'];
+
+  const [columnDefs] = useState<ColDef<Recipe>[]>([
+      { headerName: 'Name', field: 'title', sortable: true, filter: true, flex: 2 },
+      { headerName: 'Description', field: 'description', sortable: true, filter: true, flex: 3 },
+      {
+        headerName: 'Difficulty',
+        field: 'difficulty',
+        sortable: true,
+        filter: true,
+        flex: 1,
+        comparator: (valueA: RecipeDifficulty, valueB: RecipeDifficulty) => {
+          const aIndex = difficultyOrder.indexOf(valueA);
+          const bIndex = difficultyOrder.indexOf(valueB);
+          return aIndex - bIndex;
+        }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        sortable: true,
+        filter: true,
+        flex: 1,
+        comparator: (valueA: RecipeStatus, valueB: RecipeStatus) => {
+          const aIndex = statusOrder.indexOf(valueA);
+          const bIndex = statusOrder.indexOf(valueB);
+          return aIndex - bIndex;
+        },
+        cellClassRules: {
+          'text-yellow-600 font-semibold': params => params.value === 'draft',
+          'text-blue-600 font-semibold': params => params.value === 'bot_validated',
+          'text-purple-600 font-semibold': params => params.value === 'taste_tested',
+          'text-green-600 font-semibold': params => params.value === 'approved',
+        }
+      },
+      { headerName: 'Cuisine', field: 'cuisineType', sortable: true, filter: true, flex: 1 }
+    ]);
+
 
   if (loading) {
     return <div className="flex justify-center items-center h-screen"><p>Loading recipes...</p></div>;
@@ -183,45 +169,31 @@ export default function RecipesPage() {
             </div>
         </div>
 
-        {sortedAndFilteredRecipes.length > 0 ? (
-          <div className="overflow-x-auto shadow-lg rounded-lg">
-            <table className="min-w-full bg-white">
-              <thead className="bg-green-800 text-white">
-                <tr>
-                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Name</th>
-                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Description</th>
-                  <th onClick={() => requestSort('difficulty')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
-                    <div className="flex items-center">
-                        Difficulty
-                        {getSortIcon('difficulty')}
-                    </div>
-                  </th>
-                  <th onClick={() => requestSort('status')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
-                    <div className="flex items-center">
-                        Status
-                        {getSortIcon('status')}
-                    </div>
-                  </th>
-                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Cuisine</th>
-                </tr>
-              </thead>
-              <tbody className="text-gray-700">
-                {sortedAndFilteredRecipes.map(recipe => (
-                  <tr 
-                    key={recipe.id} 
-                    className={`border-b border-gray-200 cursor-pointer ${getStatusColor(recipe.status)}`}
-                    onClick={() => handleRowClick(recipe.id)}
-                  >
-                    <td className="py-3 px-4 font-semibold">{recipe.title}</td>
-                    <td className="py-3 px-4">{recipe.description}</td>
-                    <td className="py-3 px-4">{recipe.difficulty}</td>
-                    <td className="py-3 px-4">{recipe.status}</td>
-                    <td className="py-3 px-4">{recipe.cuisineType}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {filteredRecipes.length > 0 ? (
+          <div 
+            className="ag-theme-quartz shadow-lg rounded-lg overflow-hidden" 
+            style={{
+              height: 600, 
+              width: '100%',
+              '--ag-header-background-color': '#166534',
+              '--ag-header-foreground-color': 'white',
+              '--ag-row-hover-color': '#f0fdf4',
+              '--ag-font-family': 'inherit',
+              '--ag-border-color': '#e5e7eb',
+              '--ag-header-cell-hover-background-color': '#15803d',
+            } as React.CSSProperties}
+          >
+            <AgGridReact<Recipe>
+                rowData={filteredRecipes}
+                columnDefs={columnDefs}
+                onRowClicked={handleRowClick}
+                domLayout='autoHeight'
+                rowClass="cursor-pointer"
+                defaultColDef={{
+                    resizable: true,
+                }}
+            />
+        </div>
         ) : (
           <div className="text-center py-20">
             <p className="text-lg text-gray-500">No recipes found. Try adjusting your filters.</p>

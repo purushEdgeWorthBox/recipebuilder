@@ -241,17 +241,13 @@ export default function RecipeForm({ onSave, initialData, onDelete }: RecipeForm
 								<p className='font-bold'>{ing.name}</p>
                             </div>
                             <div className="sm:col-span-2">
-                                <TextInput label="Quantity" name={`ingredients.${index}.quantity`} type="number" value={ing.quantity} onChange={(e) => handleIngredientChange(index, 'quantity', parseFloat(e.target.value))} required min={0} step={0.1} error={errors[`ingredient_${index}_quantity`]} />
+                                <TextInput label="Quantity" name={`ingredients.${index}.quantity`} type="number" value={ing.quantity} onChange={(e) => handleIngredientChange(index, 'quantity', parseFloat(e.target.value))} required min={0} step={1} error={errors[`ingredient_${index}_quantity`]} />
                             </div>
                             <div className="sm:col-span-2">
                                 <Dropdown label="Unit" name={`ingredients.${index}.unit`} options={unitOptions} value={ing.unit} onChange={(name, value) => handleIngredientChange(index, 'unit', value)} />
                             </div>
                             <div className="sm:col-span-4">
                                 <Dropdown label="Subsystem" name={`ingredients.${index}.subsystem`} options={subsystemOptions} value={ing.subsystem || ''} onChange={(name, value) => handleIngredientChange(index, 'subsystem', value)} />
-                            </div>
-                            <div className="sm:col-span-12 flex items-center">
-                                <input type="checkbox" checked={ing.preheatRequired || false} onChange={(e) => handleIngredientChange(index, 'preheatRequired', e.target.checked)} className="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500" />
-                                <label className="ml-2 text-sm text-gray-900">Preheat Required</label>
                             </div>
                         </div>
                         <div className="pl-4 mt-4 space-y-2">

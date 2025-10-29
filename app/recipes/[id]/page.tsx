@@ -14,24 +14,24 @@ const statusConfig: { [key in RecipeStatus]: { icon: React.JSX.Element; color: s
     bgColor: 'bg-yellow-100',
     darkColor: 'text-yellow-500',
   },
-  'bot validated': {
+  'bot_validated': {
     icon: <Bot className="w-5 h-5" />,
     color: 'text-blue-800',
     bgColor: 'bg-blue-100',
     darkColor: 'text-blue-500',
   },
-  'taste tested': {
+  'taste_tested': {
     icon: <Beaker className="w-5 h-5" />,
     color: 'text-purple-800',
     bgColor: 'bg-purple-100',
     darkColor: 'text-purple-500',
   },
-  approved: {
+  'approved': {
     icon: <CheckCircle className="w-5 h-5" />,
     color: 'text-green-800',
     bgColor: 'bg-green-100',
     darkColor: 'text-green-500',
-  },
+  }
 };
 
 const StatusUpdater = ({ currentStatus, onStatusChange }: { currentStatus: RecipeStatus, onStatusChange: (newStatus: RecipeStatus) => void }) => {

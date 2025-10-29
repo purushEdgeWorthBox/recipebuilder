@@ -16,8 +16,8 @@ const statusSteps: {
   bgColor: string;
 }[] = [
   { status: 'draft', label: 'Draft', icon: <PenSquare className="h-5 w-5" />, color: 'text-gray-600', bgColor: 'bg-gray-200' },
-  { status: 'bot validated', label: 'Bot Validated', icon: <Bot className="h-5 w-5" />, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-  { status: 'taste tested', label: 'Taste Tested', icon: <UserCheck className="h-5 w-5" />, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
+  { status: 'bot_validated', label: 'Bot Validated', icon: <Bot className="h-5 w-5" />, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+  { status: 'taste_tested', label: 'Taste Tested', icon: <UserCheck className="h-5 w-5" />, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
   { status: 'approved', label: 'Approved', icon: <ShieldCheck className="h-5 w-5" />, color: 'text-green-600', bgColor: 'bg-green-100' },
 ];
 

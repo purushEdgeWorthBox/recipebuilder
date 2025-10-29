@@ -2,27 +2,14 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronUp, ChevronDown } from 'lucide-react';
 import { getIngredients } from '../../lib/ingredients';
 import IngredientSearchAndFilter from '../../components/IngredientSearchAndFilter';
 import { Ingredient, IngredientStatus } from '../../lib/types';
+import { AgGridReact } from 'ag-grid-react';
+import 'ag-grid-community/styles/ag-theme-quartz.css';
+import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 
-type SortableKeys = 'status' | 'shelfLifeInHours';
-
-const getStatusColor = (status: IngredientStatus) => {
-  switch (status) {
-    case 'draft':
-      return 'bg-yellow-100 hover:bg-yellow-200';
-    case 'quality_checked':
-      return 'bg-blue-100 hover:bg-blue-200';
-    case 'approved':
-      return 'bg-green-100 hover:bg-green-200';
-    case 'inactive':
-      return 'bg-gray-100 hover:bg-gray-200';
-    default:
-      return 'hover:bg-gray-100';
-  }
-};
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 export default function IngredientsPage() {
   const router = useRouter();
@@ -30,7 +17,6 @@ export default function IngredientsPage() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<{ status: string; storageLocation: string; }>({ status: '', storageLocation: '' });
-  const [sortConfig, setSortConfig] = useState<{ key: SortableKeys; direction: 'ascending' | 'descending' } | null>(null);
 
   useEffect(() => {
     const fetchIngredients = async () => {
@@ -48,8 +34,10 @@ export default function IngredientsPage() {
     fetchIngredients();
   }, []);
 
-  const handleRowClick = (id: string) => {
-    router.push(`/ingredients/${id}`);
+  const handleRowClick = (event: RowClickedEvent<Ingredient>) => {
+    if (event.data) {
+      router.push(`/ingredients/${event.data.id}`);
+    }
   };
 
   const handleSearch = (term: string) => {
@@ -60,8 +48,8 @@ export default function IngredientsPage() {
     setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
-  const sortedAndFilteredIngredients = useMemo(() => {
-    let filtered = ingredients.filter(ingredient => {
+  const filteredIngredients = useMemo(() => {
+    return ingredients.filter(ingredient => {
       const searchMatch = searchTerm.trim() === '' ||
         ingredient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (ingredient.description && ingredient.description.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -71,54 +59,36 @@ export default function IngredientsPage() {
 
       return searchMatch && statusMatch && storageLocationMatch;
     });
-
-    if (sortConfig !== null) {
-      const statusOrder: IngredientStatus[] = ["draft", "quality_checked", "approved", "inactive"];
-      filtered.sort((a, b) => {
-        let aValue: any;
-        let bValue: any;
-
-        if (sortConfig.key === 'status') {
-          aValue = statusOrder.indexOf(a.status);
-          bValue = statusOrder.indexOf(b.status);
-        } else { // shelfLifeInHours
-          aValue = a[sortConfig.key];
-          bValue = b[sortConfig.key];
-        }
-
-        if (aValue < bValue) {
-          return sortConfig.direction === 'ascending' ? -1 : 1;
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'ascending' ? 1 : -1;
-        }
-        return 0;
-      });
-    }
-
-    return filtered;
-  }, [ingredients, searchTerm, filters, sortConfig]);
-
-  const requestSort = (key: SortableKeys) => {
-    let direction: 'ascending' | 'descending' = 'ascending';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
-      direction = 'descending';
-    }
-    setSortConfig({ key, direction });
-  };
-
-  const getSortIcon = (key: SortableKeys) => {
-    if (!sortConfig || sortConfig.key !== key) {
-      return null;
-    }
-    if (sortConfig.direction === 'ascending') {
-      return <ChevronUp className="w-4 h-4 inline-block ml-1" />;
-    }
-    return <ChevronDown className="w-4 h-4 inline-block ml-1" />;
-  };
+  }, [ingredients, searchTerm, filters]);
 
   const statuses = useMemo(() => Array.from(new Set(ingredients.map(i => i.status))), [ingredients]);
   const storageLocations = useMemo(() => Array.from(new Set(ingredients.map(i => i.storageLocation))), [ingredients]);
+
+  const statusOrder: IngredientStatus[] = ["draft", "quality_checked", "approved", "inactive"];
+
+  const [columnDefs] = useState<ColDef<Ingredient>[]>([
+    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 2 },
+    {
+      headerName: 'Status',
+      field: 'status',
+      sortable: true,
+      filter: true,
+      flex: 1,
+      comparator: (valueA: IngredientStatus, valueB: IngredientStatus) => {
+        const aIndex = statusOrder.indexOf(valueA);
+        const bIndex = statusOrder.indexOf(valueB);
+        return aIndex - bIndex;
+      },
+      cellClassRules: {
+        'text-yellow-600 font-semibold': params => params.value === 'draft',
+        'text-blue-600 font-semibold': params => params.value === 'quality_checked',
+        'text-green-600 font-semibold': params => params.value === 'approved',
+        'text-gray-600 font-semibold': params => params.value === 'inactive',
+      }
+    },
+    { headerName: 'Storage Location', field: 'storageLocation', sortable: true, filter: true, flex: 1 },
+    { headerName: 'Shelf Life (hours)', field: 'shelfLifeInHours', sortable: true, filter: true, flex: 1 },
+  ]);
 
   if (loading) {
     return (
@@ -150,43 +120,31 @@ export default function IngredientsPage() {
           filters={filters}
         />
 
-        {sortedAndFilteredIngredients.length > 0 ? (
-          <div className="overflow-x-auto shadow-lg rounded-lg mt-8">
-            <table className="min-w-full bg-white">
-              <thead className="bg-green-800 text-white">
-                <tr>
-                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Name</th>
-                  <th onClick={() => requestSort('status')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
-                    <div className="flex items-center">
-                        Status
-                        {getSortIcon('status')}
-                    </div>
-                  </th>
-                  <th className="text-left py-3 px-4 uppercase font-semibold text-sm">Storage Location</th>
-                  <th onClick={() => requestSort('shelfLifeInHours')} className="cursor-pointer text-left py-3 px-4 uppercase font-semibold text-sm">
-                    <div className="flex items-center">
-                        Shelf Life (hours)
-                        {getSortIcon('shelfLifeInHours')}
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="text-gray-700">
-                {sortedAndFilteredIngredients.map(ingredient => (
-                  <tr 
-                    key={ingredient.id} 
-                    className={`border-b border-gray-200 cursor-pointer ${getStatusColor(ingredient.status)}`}
-                    onClick={() => handleRowClick(ingredient.id)}
-                  >
-                    <td className="py-3 px-4 font-semibold">{ingredient.name}</td>
-                    <td className="py-3 px-4">{ingredient.status}</td>
-                    <td className="py-3 px-4">{ingredient.storageLocation}</td>
-                    <td className="py-3 px-4">{ingredient.shelfLifeInHours}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {filteredIngredients.length > 0 ? (
+          <div 
+            className="ag-theme-quartz shadow-lg rounded-lg overflow-hidden mt-8"
+            style={{
+              height: 600, 
+              width: '100%',
+              '--ag-header-background-color': '#166534',
+              '--ag-header-foreground-color': 'white',
+              '--ag-row-hover-color': '#f0fdf4',
+              '--ag-font-family': 'inherit',
+              '--ag-border-color': '#e5e7eb',
+              '--ag-header-cell-hover-background-color': '#15803d',
+            } as React.CSSProperties}
+          >
+            <AgGridReact<Ingredient>
+                rowData={filteredIngredients}
+                columnDefs={columnDefs}
+                onRowClicked={handleRowClick}
+                domLayout='autoHeight'
+                rowClass="cursor-pointer"
+                defaultColDef={{
+                    resizable: true,
+                }}
+            />
+        </div>
         ) : (
           <div className="text-center py-16">
             <h3 className="text-2xl font-semibold text-gray-800">No Ingredients Found</h3>
