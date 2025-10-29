@@ -1,6 +1,7 @@
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
 import { Ingredient, IngredientStatus, Concentration, StorageLocation, FoodCategory, DietaryClassification, Allergy, PhysicalProperties, NutritionalInfo, EnvironmentalInfo, BotHandlingInfo } from './types';
+import { useToastUI } from "@/components/ui/toast";
 
 const ingredientsCollection = collection(db, 'ingredients');
 
@@ -45,14 +46,21 @@ export const getIngredient = async (id: string): Promise<Ingredient | null> => {
 };
 
 export const createIngredient = async (ingredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>): Promise<Ingredient> => {
+  const toast = useToastUI();
   const newIngredient = {
     ...ingredient,
     status: ingredient.status || ('draft' as IngredientStatus),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
-  const docRef = await addDoc(ingredientsCollection, newIngredient);
-  return validateIngredient(newIngredient, docRef.id);
+  try {
+    const docRef = await addDoc(ingredientsCollection, newIngredient);
+    toast.success("Ingredient created successfully!");
+    return validateIngredient(newIngredient, docRef.id);
+  } catch (error) {
+    toast.error("Failed to create ingredient.");
+    throw error;
+  }
 };
 
 export const updateIngredient = async (id: string, updates: Partial<Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'>>): Promise<Ingredient | null> => {

@@ -2,18 +2,26 @@
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
 import { Recipe, RecipeStatus } from './types';
+import { useToastUI } from "@/components/ui/toast";
 
 const recipesCollection = collection(db, 'recipes');
 
 export const createRecipe = async (recipeData: Omit<Recipe, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<string> => {
+    const toast = useToastUI();
   const newRecipe = {
     ...recipeData,
     status: 'draft',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
-  const docRef = await addDoc(recipesCollection, newRecipe);
-  return docRef.id;
+  try {
+    const docRef = await addDoc(recipesCollection, newRecipe);
+    toast.success("Recipe created successfully!");
+    return docRef.id;
+  } catch (error) {
+    toast.error("Failed to create recipe.");
+    throw error;
+  }
 };
 
 export const getRecipes = async (): Promise<Recipe[]> => {

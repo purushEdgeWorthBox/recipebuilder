@@ -1,7 +1,7 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
-import { useAuth } from '@/app/context/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useState, useRef, useEffect } from 'react';
 
 export function UserMenu() {

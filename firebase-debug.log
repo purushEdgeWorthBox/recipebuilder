@@ -1144,3 +1144,65 @@
 [debug] [2025-10-29T10:02:54.738Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [debug] [2025-10-29T10:02:54.751Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:10.896Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:10.927Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:17.432Z] Running auto auth
+[debug] [2025-10-29T13:28:17.435Z] Running auto auth
+[debug] [2025-10-29T13:28:17.504Z] No OAuth tokens found
+[debug] [2025-10-29T13:28:17.538Z] No OAuth tokens found
+[debug] [2025-10-29T13:28:17.538Z] No OAuth tokens found
+[debug] [2025-10-29T13:28:17.544Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com [none]
+[debug] [2025-10-29T13:28:17.545Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com x-goog-quota-user=projects/freshot-dev
+[debug] [2025-10-29T13:28:17.550Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com [none]
+[debug] [2025-10-29T13:28:17.550Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com x-goog-quota-user=projects/freshot-dev
+[debug] [2025-10-29T13:28:17.553Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com [none]
+[debug] [2025-10-29T13:28:17.553Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com x-goog-quota-user=projects/freshot-dev
+[debug] [2025-10-29T13:28:17.569Z] No OAuth tokens found
+[debug] [2025-10-29T13:28:17.577Z] No OAuth tokens found
+[debug] [2025-10-29T13:28:17.578Z] No OAuth tokens found
+[debug] [2025-10-29T13:28:17.579Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com [none]
+[debug] [2025-10-29T13:28:17.579Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com x-goog-quota-user=projects/freshot-dev
+[debug] [2025-10-29T13:28:17.588Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com [none]
+[debug] [2025-10-29T13:28:17.588Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com x-goog-quota-user=projects/freshot-dev
+[debug] [2025-10-29T13:28:17.594Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com [none]
+[debug] [2025-10-29T13:28:17.594Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com x-goog-quota-user=projects/freshot-dev
+[debug] [2025-10-29T13:28:18.657Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com 200
+[debug] [2025-10-29T13:28:18.658Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com [omitted]
+[debug] [2025-10-29T13:28:18.670Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com 403
+[debug] [2025-10-29T13:28:18.670Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com [omitted]
+[debug] [2025-10-29T13:28:18.684Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com 403
+[debug] [2025-10-29T13:28:18.684Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseio.com [omitted]
+[debug] [2025-10-29T13:28:18.709Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com 200
+[debug] [2025-10-29T13:28:18.709Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com [omitted]
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:18.773Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:18.773Z] > authorizing via signed-in user (pavan@ariveguru.com)
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:18.788Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:18.793Z] > authorizing via signed-in user (pavan@ariveguru.com)
+[debug] [2025-10-29T13:28:18.803Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com 200
+[debug] [2025-10-29T13:28:18.804Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebaseapphosting.googleapis.com [omitted]
+[debug] [2025-10-29T13:28:18.821Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com 200
+[debug] [2025-10-29T13:28:18.822Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/freshot-dev/services/firebasedataconnect.googleapis.com [omitted]
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:18.899Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:18.899Z] > authorizing via signed-in user (pavan@ariveguru.com)
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:18.906Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:18.906Z] > authorizing via signed-in user (pavan@ariveguru.com)
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:18.958Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:18.958Z] > authorizing via signed-in user (pavan@ariveguru.com)
+[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-10-29T13:28:18.967Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-10-29T13:28:18.967Z] > authorizing via signed-in user (pavan@ariveguru.com)

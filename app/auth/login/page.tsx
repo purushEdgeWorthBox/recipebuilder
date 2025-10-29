@@ -1,13 +1,12 @@
 'use client';
 import { useState, useEffect } from "react";
-import { useAuth } from "@/app/context/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login, user } = useAuth();
@@ -21,26 +20,11 @@ export default function Login() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
     setIsLoading(true);
     try {
       await login(email, password);
     } catch (error: any) {
-      let errorMessage = "An unexpected error occurred. Please try again.";
-      switch (error.code) {
-        case "auth/user-not-found":
-        case "auth/wrong-password":
-        case "auth/invalid-credential":
-          errorMessage = "Invalid email or password. Please check your credentials and try again.";
-          break;
-        case "auth/invalid-email":
-          errorMessage = "The email address you entered is not valid. Please check the format and try again.";
-          break;
-        case "auth/user-disabled":
-          errorMessage = "This account has been disabled. Please contact support for assistance.";
-          break;
-      }
-      setError(errorMessage);
+      // Error is handled by the AuthContext
     } finally {
       setIsLoading(false);
     }
@@ -58,7 +42,6 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg">
         <h2 className="text-3xl font-bold text-center mb-6 text-gray-900">Login</h2>
-        {error && <p className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">{error}</p>}
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
             <label className="block text-sm font-medium mb-2 text-gray-700">Email</label>
