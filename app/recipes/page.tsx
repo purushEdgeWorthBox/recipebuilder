@@ -2,36 +2,42 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, ListFilter, ChefHat, Salad } from 'lucide-react';
+import { Search, ListFilter, ChefHat, Salad, LogIn } from 'lucide-react';
 import { getRecipes } from '../../lib/recipes';
 import { Recipe, RecipeStatus, RecipeDifficulty } from '../../lib/types';
 import CustomSelect from '../../components/CustomSelect';
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+import { useAuth } from '@/app/context/AuthContext';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 export default function RecipesPage() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<{ difficulty: RecipeDifficulty | 'all', status: RecipeStatus | 'all', cuisineType: string }>({ difficulty: 'all', status: 'all', cuisineType: 'all' });
 
   useEffect(() => {
-    const fetchRecipes = async () => {
-      try {
-        const fetchedRecipes = await getRecipes();
-        setRecipes(fetchedRecipes);
-      } catch (error) {
-        console.error("Failed to fetch recipes:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchRecipes();
-  }, []);
+    if (!authLoading && user) {
+      const fetchRecipes = async () => {
+        try {
+          const fetchedRecipes = await getRecipes();
+          setRecipes(fetchedRecipes);
+        } catch (error) {
+          console.error("Failed to fetch recipes:", error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchRecipes();
+    } else if (!authLoading) {
+      setLoading(false);
+    }
+  }, [user, authLoading]);
 
   const handleRowClick = (event: RowClickedEvent<Recipe>) => {
     if (event.data) {
@@ -111,8 +117,26 @@ export default function RecipesPage() {
     ]);
 
 
-  if (loading) {
-    return <div className="flex justify-center items-center h-screen"><p>Loading recipes...</p></div>;
+  if (loading || authLoading) {
+    return <div className="flex justify-center items-center h-screen"><p>Loading...</p></div>;
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Access Restricted</h2>
+          <p className="text-gray-600 mb-6">You need to be logged in to manage your recipes. Please log in to continue.</p>
+          <button 
+            onClick={() => router.push('/auth/login')}
+            className="w-full flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105"
+          >
+            <LogIn className="w-5 h-5" />
+            <span>Go to Login</span>
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (

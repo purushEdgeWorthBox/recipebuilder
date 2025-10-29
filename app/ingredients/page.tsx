@@ -8,31 +8,38 @@ import { Ingredient, IngredientStatus } from '../../lib/types';
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+import { useAuth } from '@/app/context/AuthContext';
+import { LogIn } from 'lucide-react';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 export default function IngredientsPage() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState<{ status: string; storageLocation: string; }>({ status: '', storageLocation: '' });
 
   useEffect(() => {
-    const fetchIngredients = async () => {
-      try {
-        setLoading(true);
-        const allIngredients = await getIngredients();
-        setIngredients(allIngredients);
-      } catch (error) {
-        console.error('Error fetching ingredients:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchIngredients();
-  }, []);
+    if (!authLoading && user) {
+      const fetchIngredients = async () => {
+        try {
+          setLoading(true);
+          const allIngredients = await getIngredients();
+          setIngredients(allIngredients);
+        } catch (error) {
+          console.error('Error fetching ingredients:', error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      
+      fetchIngredients();
+    } else if (!authLoading) {
+      setLoading(false);
+    }
+  }, [user, authLoading]);
 
   const handleRowClick = (event: RowClickedEvent<Ingredient>) => {
     if (event.data) {
@@ -90,17 +97,36 @@ export default function IngredientsPage() {
     { headerName: 'Shelf Life (hours)', field: 'shelfLifeInHours', sortable: true, filter: true, flex: 1 },
   ]);
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-center items-center h-64">
-            <p className="text-xl text-gray-500">Loading ingredients...</p>
+            <p className="text-xl text-gray-500">Loading...</p>
           </div>
         </div>
       </div>
     );
   }
+
+  if (!user) {
+    return (
+     <div className="min-h-screen flex items-center justify-center bg-gray-50">
+             <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg text-center">
+               <h2 className="text-2xl font-bold text-gray-900 mb-4">Access Restricted</h2>
+               <p className="text-gray-600 mb-6">You need to be logged in to manage your ingredients. Please log in to continue.</p>
+               <button 
+                 onClick={() => router.push('/auth/login')}
+                 className="w-full flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105"
+               >
+                 <LogIn className="w-5 h-5" />
+                 <span>Go to Login</span>
+               </button>
+             </div>
+           </div>
+    );
+  }
+
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
