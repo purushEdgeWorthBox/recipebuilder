@@ -7,7 +7,7 @@ import { Ingredient, IngredientStatus } from '../../lib/types';
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
 import { ColDef, RowClickedEvent, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { useAuth } from '@/app/context/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { Download, LogIn, Upload, X, Plus } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { Button } from '@headlessui/react';
