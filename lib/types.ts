@@ -86,18 +86,6 @@ export interface PhysicalProperties {
   aromaProfile?: string; // "sweet", "spicy", etc.
 }
  
-export interface NutritionalInfo {
-  calories: number;
-  protein: number;
-  fat: number;
-  carbohydrates: number;
-  fiber?: number;
-  sugar?: number;
-  sodium?: number;
-  vitamins?: Record<string, number>;
-  minerals?: Record<string, number>;
-}
- 
 export interface EnvironmentalInfo {
   carbonFootprint?: number; // kg CO2e/kg
   waterUsage?: number; // L/kg
@@ -123,7 +111,21 @@ export interface AlternativeIngredient {
   notes?: string;
 }
  
- 
+ export interface NutritionalInfo {
+  calories: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+  fiber?: number;
+  sugar?: number;
+  sodium?: number;
+  calcium?: number;
+  iron?: number;
+  vitaminA?: number;
+  vitaminC?: number;
+  vitamins?: Record<string, number>;
+  minerals?: Record<string, number>;
+}
 export interface Ingredient {
   id: string;
   name: string;
@@ -131,7 +133,6 @@ export interface Ingredient {
  
   // Classification
   category: FoodCategory;
-  dietaryClassification: DietaryClassification[];
   allergies?: Allergy[];
   type: 'combo' | 'solo';
   item_type?: 'powder' | 'liquid' | 'solid' | 'semi-solid';
@@ -165,7 +166,6 @@ export interface Ingredient {
  
   // Nutritional & Source
   nutritionalInfo?: NutritionalInfo;
-  environmentalInfo?: EnvironmentalInfo;
  
   // Storage & Handling
   concentration?: Concentration;
@@ -182,8 +182,8 @@ export interface Ingredient {
   imageUrl?: string;
   notes?: string;
   status: IngredientStatus;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type RecipeDifficulty = "Easy" | "Medium" | "Hard";

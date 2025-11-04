@@ -10,7 +10,6 @@ const CONCENTRATIONS: Concentration[] = ["low", "medium", "high"];
 const FOOD_CATEGORIES: FoodCategory[] = ["Vegetable", "Fruit", "Grain", "Protein", "Dairy", "Fat/Oil", "Sweetener", "Spice/Herb", "Beverage", "Condiment", "Processed", "Additive", "Other"];
 const STORAGE_LOCATIONS: StorageLocation[] = ["refrigerator", "toppings", "peristaltic", "ghee_dispenser", "garnishing"];
 const STATUSES: IngredientStatus[] = ["draft", "quality_checked", "approved", "inactive", "out_of_stock", "deleted"];
-const DIETARY_CLASSIFICATIONS: DietaryClassification[] = ["vegan", "vegetarian", "non-vegetarian", "gluten-free", "lactose-free", "keto", "kosher", "none"];
 const ALLERGIES: Allergy[] = ["milk", "egg", "fish", "shellfish", "tree_nuts", "peanuts", "wheat", "soy", "sesame", "none"];
 const SUBSYSTEMS: Subsystem[] = ["Refrigerator", "Steamer", "Stirrer", "Ghee Dispenser", "Toppings", "Peristaltic", "Blender", "Garnishing", "Gantry", "Heater"];
 const PREFERRED_CONTAINER_TYPES: PreferredContainerType[] = ["canister", "plastic_container", "milton", "freezer_container", "bottle"];
@@ -34,14 +33,20 @@ const newIngredient: Omit<Ingredient, 'id' | 'createdAt' | 'updatedAt'> = {
   name: '',
   description: '',
   category: 'Other',
-  dietaryClassification: [],
   allergies: [],
   concentration: 'low',
   storageLocation: 'refrigerator',
+  storage_location: 'refrigerator',
+  type: 'solo',
   shelfLifeInHours: 0,
   status: 'draft',
   tags: [],
   unit: 'g',
+  min_usage: 0,
+  max_usage: 0,
+  storage_temperature: '',
+  shelf_life: 0,
+  notes: '',
 };
 
 export default function IngredientForm({ onSave, initialData, onDelete, ingredientId }: IngredientFormProps) {
@@ -75,7 +80,6 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
         break;
       case 'classification':
         if (!ingredient.category) newErrors.category = 'Category is required';
-        if (ingredient.dietaryClassification.length === 0) newErrors.dietaryClassification = 'At least one dietary classification is required';
         if (!ingredient.allergies || ingredient.allergies.length === 0) newErrors.allergies = 'At least one allergy is required';
         break;
       case 'storage':
@@ -256,14 +260,6 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                     </div>
                     <div className="sm:col-span-6">
                         <label className="block text-sm font-medium text-gray-700">Dietary Classification</label>
-                        <div className="mt-2 grid grid-cols-3 gap-2">
-                            {DIETARY_CLASSIFICATIONS.map(dc => (
-                                <label key={dc} className="flex items-center">
-                                    <input type="checkbox" name="dietaryClassification" value={dc} checked={ingredient.dietaryClassification?.includes(dc)} onChange={() => handleCheckboxChange('dietaryClassification', dc)} className="h-4 w-4 text-green-600 border-gray-300 rounded focus:ring-green-500" />
-                                    <span className="ml-2 text-sm text-gray-600">{dc}</span>
-                                </label>
-                            ))}
-                        </div>
                         {errors.dietaryClassification && <p className="mt-2 text-sm text-red-600">{errors.dietaryClassification}</p>}
                     </div>
                     <div className="sm:col-span-6">
@@ -290,7 +286,7 @@ export default function IngredientForm({ onSave, initialData, onDelete, ingredie
                 </div>
                 <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
                     <div className="sm:col-span-3">
-                        <Dropdown label="Concentration" name="concentration" options={concentrationOptions} value={ingredient.concentration} onChange={(name, value) => handleSelectChange(name, value as Concentration)} error={errors.concentration} />
+                        <Dropdown label="Concentration" name="concentration" options={concentrationOptions} value={ingredient.concentration??''} onChange={(name, value) => handleSelectChange(name, value as Concentration)} error={errors.concentration} />
                     </div>
                     <div className="sm:col-span-3">
                         <Dropdown label="Storage Location" name="storageLocation" options={storageLocationOptions} value={ingredient.storageLocation} onChange={(name, value) => handleSelectChange(name, value as StorageLocation)} error={errors.storageLocation} />

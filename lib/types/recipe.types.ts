@@ -19,10 +19,10 @@ export interface AlternativeIngredient {
   compatibility_score?: number; // 0–100
 }
 
-export interface NutritionalValue {
+export interface NutritionData {
   calories?: number;
   protein?: number;
-  carbohydrates?: number;
+  carbs?: number;
   fat?: number;
   fiber?: number;
   sugar?: number;
@@ -31,10 +31,17 @@ export interface NutritionalValue {
   minerals?: Record<string, number>; // e.g., { "Iron": 2.3 }
 }
 
+export interface NutritionalValue extends NutritionData {}
+
 export interface Ingredient {
     id: string;
     name: string;
     description?: string;
+    calories?: number;
+    protein?: number;
+    carbs?: number;
+    fat?: number;
+    nutrition?: NutritionData;
 
     // Classification
     type: 'combo' | 'solo';
