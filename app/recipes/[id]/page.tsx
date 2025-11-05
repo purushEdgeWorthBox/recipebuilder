@@ -4,7 +4,7 @@ import React, { useEffect, useState, MouseEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getRecipe, updateRecipeStatus, deleteRecipe } from '../../../lib/recipes';
-import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare, CheckCircle, FileText, Bot, Beaker, Trash2, Tag } from 'lucide-react';
+import { ChevronLeft, Edit, Clock, Users, BarChart, Soup, Thermometer, PenSquare, CheckCircle, FileText, Bot, Beaker, Trash2, Tag, Archive } from 'lucide-react';
 import { Recipe, Step, RecipeIngredient, RecipeStatus } from '../../../lib/types';
 
 const statusConfig: { [key in RecipeStatus]: { icon: React.JSX.Element; color: string; bgColor: string; darkColor: string;} } = {
@@ -31,6 +31,18 @@ const statusConfig: { [key in RecipeStatus]: { icon: React.JSX.Element; color: s
     color: 'text-green-800',
     bgColor: 'bg-green-100',
     darkColor: 'text-green-500',
+  },
+  'archived': {
+    icon: <Archive className="w-5 h-5" />,
+    color: 'text-gray-800',
+    bgColor: 'bg-gray-100',
+    darkColor: 'text-gray-500',
+  },
+  'deleted': {
+    icon: <Trash2 className="w-5 h-5" />,
+    color: 'text-red-800',
+    bgColor: 'bg-red-100',
+    darkColor: 'text-red-500',
   }
 };
 
@@ -148,7 +160,7 @@ export default function RecipeDetailsPage() {
     );
   }
 
-  const totalTime = Number(recipe.prepTime || 0) + Number(recipe.cookTime || 0);
+  const totalTime = Number(recipe.prepTime || 0);
 
   const InfoCard: React.FC<InfoCardProps> = ({ icon, label, value }) => (
     <div className="bg-gray-100 rounded-lg p-4 flex items-center">
@@ -183,7 +195,7 @@ export default function RecipeDetailsPage() {
                   </div>
                 )}
               </div>
-              <div className="mt-6 md:mt-0 md:ml-6 flex-shrink-0 flex gap-3">
+              <div className="mt-6 md:mt-0 md:ml-6 shrink-0 flex gap-3">
                 <Link href="/recipes" className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-full text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors shadow-sm">
                   <ChevronLeft className="w-5 h-5 mr-2" />
                   Back
@@ -219,7 +231,7 @@ export default function RecipeDetailsPage() {
                   <ul className="space-y-4">
                     {recipe.ingredients.map((ing: RecipeIngredient, index: number) => (
                       <li key={`${ing.ingredientId}-${index}`} className="flex items-start">
-                        <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-4 flex-shrink-0"></div>
+                        <div className="w-2 h-2 bg-green-500 rounded-full mt-2 mr-4 shrink-0"></div>
                         <div className="flex-1">
                           <Link href={`/ingredients/${ing.ingredientId}`} className="hover:underline">
                             <span className="font-semibold text-gray-800 hover:text-green-600">{ing.quantity}{ing.unit} {ing.name}</span>

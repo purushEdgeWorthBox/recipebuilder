@@ -24,7 +24,7 @@ const DetailCard = ({ title, children }: { title: string, children: React.ReactN
 
 const DetailItem = ({ icon, label, value }: { icon: React.ReactNode, label: string, value: React.ReactNode }) => (
     <div className="flex items-start">
-        <div className="flex-shrink-0 mr-4 text-green-500 pt-1">{icon}</div>
+        <div className="shrink-0 mr-4 text-green-500 pt-1">{icon}</div>
         <div>
             <p className="text-sm font-medium text-gray-500">{label}</p>
             <p className="text-lg font-semibold text-gray-900">{value}</p>
@@ -51,8 +51,32 @@ export default function IngredientPage() {
 
     const handleStatusChange = async () => {
         if (ingredient && newStatus && newStatus !== ingredient.status) {
-            await updateIngredient(ingredient.id, { status: newStatus });
-            setIngredient({ ...ingredient, status: newStatus });
+            console.log("Ingredient: ", ingredient);
+            
+            const mappedIngredient = {
+                id: ingredient.id,
+                name: ingredient.name,
+                description: ingredient.description,
+                category: ingredient.category,
+                allergies: ingredient.allergies,
+                concentration: ingredient.concentration,
+                storageLocation: ingredient.storageLocation,
+                storage_location: ingredient.storageLocation,
+                type: ingredient.type,
+                shelfLifeInHours: ingredient.shelfLifeInHours,
+                shelfLifeType: ingredient.shelfLifeType,
+                status: newStatus,
+                tags: ingredient.tags,
+                unit: ingredient.unit,
+                min_usage: ingredient.min_usage,
+                max_usage: ingredient.max_usage,
+                storage_temperature: ingredient.storage_temperature,
+                shelf_life: ingredient.shelf_life,
+                notes: ingredient.notes,
+                nutritionalInfo: ingredient.nutritionalInfo,
+            };
+            await updateIngredient(mappedIngredient.id, mappedIngredient);
+            setIngredient(mappedIngredient);
         }
     };
 
@@ -77,7 +101,7 @@ export default function IngredientPage() {
                             <h1 className="text-5xl font-extrabold text-gray-900 tracking-tight">{ingredient.name}</h1>
                             {ingredient.description && <p className="mt-3 text-lg text-gray-600 max-w-2xl">{ingredient.description}</p>}
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0 mt-2 sm:mt-0">
+                        <div className="flex items-center gap-2 shrink-0 mt-2 sm:mt-0">
                              <button onClick={() => router.back()} className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
                                 <ArrowLeft size={16} /> Back
                             </button>

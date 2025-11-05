@@ -1,6 +1,6 @@
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
-import { Ingredient, IngredientStatus, Concentration, StorageLocation, FoodCategory, DietaryClassification, Allergy, PhysicalProperties, NutritionalInfo, EnvironmentalInfo, BotHandlingInfo } from './types';
+import { Ingredient, IngredientStatus, Concentration, StorageLocation, IngredientCategory, Allergy, PhysicalProperties, NutritionalInfo, EnvironmentalInfo, BotHandlingInfo } from './types';
 import { useToastUI } from "@/components/ui/toast";
 import { uploadIngredientsToFirebase } from "./utils/firebaseHelperFunctions";
 
@@ -12,14 +12,15 @@ const validateIngredient = (data: any, id: string): Ingredient => {
     id,
     name: data.name,
     description: data.description,
-    category: data.category as FoodCategory,
+    category: data.category as IngredientCategory,
     allergies: data.allergies || [],
     type: data.itemType || 'solo', // Provide a default value for type
     unit: data.unit,
     min_usage: data.minUsage,
     max_usage: data.maxUsage,
     cost_per_unit: data.costPerUnit,
-    nutritionalInfo: data.nutritionInfo,
+    nutritionalInfo: data.nutritionalInfo,
+    shelfLifeType: data.shelfLifeType,
     concentration: data.concentration as Concentration,
     storageLocation: data.storageLocation as StorageLocation,
     storage_location: data.storage_location || data.storageLocation, // Map to storage_location

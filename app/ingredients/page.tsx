@@ -92,7 +92,7 @@ export default function IngredientsPage() {
     }
 
     try {
-      setIsUploadModalOpen(true);
+      setIsUploadModalOpen(false);
       toast.success('Processing ingredients...');
 
       // Step 1: Read Excel file
